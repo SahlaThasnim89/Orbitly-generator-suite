@@ -35,7 +35,7 @@ def make_chart():
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    p = os.path.join(HERE, "img_ingest_latency.png")
+    p = os.path.join(HERE, "assets", "img_ingest_latency.png")
     fig.savefig(p, facecolor="white")
     plt.close(fig)
     return p
@@ -207,6 +207,6 @@ para("Orbitly maintains SOC 2 Type II and ISO 27001 certifications. Customer cal
      "DPA with EU Standard Contractual Clauses is provided in the security pack, alongside "
      "penetration-test summaries and the current sub-processor list.")
 
-out = os.path.join(HERE, "orbitly_product_specs.docx")
+out = os.path.join(HERE, "assets", "orbitly_product_specs.docx")
 doc.save(out)
 print(f"WROTE {out}")

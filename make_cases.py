@@ -63,7 +63,7 @@ def make_chart():
     ax.text(0.01, -0.24, "Note: 'inv.' metrics are inverted so lower bars = better (months, minutes).",
             transform=ax.transAxes, fontsize=8, color="#64748B")
     fig.tight_layout()
-    p = os.path.join(HERE, "img_case_before_after.png")
+    p = os.path.join(HERE, "assets", "img_case_before_after.png")
     fig.savefig(p, facecolor="white")
     plt.close(fig)
     return p
@@ -217,7 +217,7 @@ story.append(Paragraph(
     "audited. Full methodology and customer references are available under NDA.", 
     ParagraphStyle("meth", parent=BODY, fontSize=8.5, textColor=MUTED)))
 
-out = os.path.join(HERE, "orbitly_case_studies.pdf")
+out = os.path.join(HERE, "assets", "orbitly_case_studies.pdf")
 doc = SimpleDocTemplate(out, pagesize=A4,
                         leftMargin=18 * mm, rightMargin=18 * mm,
                         topMargin=16 * mm, bottomMargin=16 * mm,

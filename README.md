@@ -106,6 +106,7 @@ make_audio.py        Multi-speaker transcript to audio
 make_cases.py        PDF generator
 make_deck.py         PPTX generator
 make_specs.py        DOCX generator
+assets/              Images, sample docs/audio, and test fixtures
 index.html           Generator dashboard
 voice_agent.html     Voice Agent Studio UI
 tests/               Offline pytest suite

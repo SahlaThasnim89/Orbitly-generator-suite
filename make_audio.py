@@ -187,7 +187,7 @@ def main():
 
     base = os.path.splitext(os.path.basename(src))[0]
     extension = "wav" if result["media_type"] == "audio/wav" else "mp3"
-    out = os.path.join(HERE, f"{base}_audio.{extension}")
+    out = os.path.join(HERE, "assets", f"{base}_audio.{extension}")
     with open(out, "wb") as fh:
         fh.write(result["audio"])
 

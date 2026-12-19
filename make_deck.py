@@ -100,7 +100,7 @@ def make_graph_png():
     ax.grid(axis="y", color="#E2E8F0", linewidth=0.6)
     ax.set_axisbelow(True)
     fig.tight_layout()
-    p = os.path.join(HERE, "img_forecast_trend.png")
+    p = os.path.join(HERE, "assets", "img_forecast_trend.png")
     fig.savefig(p, facecolor="white")
     plt.close(fig)
     return p
@@ -402,6 +402,6 @@ for i, (when, what) in enumerate(items):
 tb(s, Inches(0.9), Inches(6.8), Inches(11.5), Inches(0.5),
    "Orbitly  ·  revenue intelligence for logistics sales  ·  confidential", 12, RGBColor(0x94, 0xA3, 0xB8))
 
-out = os.path.join(HERE, "orbitly_sales_deck_meridian.pptx")
+out = os.path.join(HERE, "assets", "orbitly_sales_deck_meridian.pptx")
 prs.save(out)
 print(f"WROTE {out} — {len(prs.slides.__iter__.__self__._sldIdLst)} slides")

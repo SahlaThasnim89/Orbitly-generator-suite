@@ -5,7 +5,7 @@ import shutil
 import uuid
 import subprocess
 from dotenv import load_dotenv
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import Depends, FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -13,20 +13,24 @@ from pydantic import BaseModel, Field
 
 import agent_routes
 import agent_store
+import auth_routes
 import make_audio
 import tts_service
+from auth_routes import get_current_user
 
 load_dotenv()
 
 app = FastAPI(title="Orbitly Generator API")
 
-# Persist voice-agent companies, configs and call logs in SQLite
+# Persistent database (SQLite in DATA_DIR or PostgreSQL via DATABASE_URL)
 agent_store.init_db()
 
-# Allow CORS for frontend
+# CORS stays disabled unless explicit origins are configured (comma-separated).
+_cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=[
@@ -50,6 +54,7 @@ async def generate_document(
     doc_type: str,
     file: UploadFile = File(...),
     voice_map: str | None = Form(None),
+    user: dict = Depends(get_current_user),
 ):
     job_id = str(uuid.uuid4())
     job_dir = os.path.join(HERE, "temp_uploads", job_id)
@@ -104,19 +109,19 @@ async def generate_document(
             )
 
         if doc_type == "pdf":
-            script_name = "make_pdf.py"
+            script_name = "make_cases.py"
             cmd = ["python", os.path.join(HERE, script_name)]
             process = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
             output_filename = "orbitly_case_studies.pdf"
             
         elif doc_type == "pptx":
-            script_name = "make_pptx.py"
+            script_name = "make_deck.py"
             cmd = ["python", os.path.join(HERE, script_name)]
             process = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
             output_filename = "orbitly_sales_deck_meridian.pptx"
             
         elif doc_type == "docx":
-            script_name = "make_docx.py"
+            script_name = "make_specs.py"
             cmd = ["python", os.path.join(HERE, script_name)]
             process = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
             output_filename = "orbitly_product_specs.docx"
@@ -130,14 +135,15 @@ async def generate_document(
             print(f"Error stderr: {process.stderr}")
             raise HTTPException(status_code=500, detail=f"Script failed: {process.stderr}")
 
-        # The scripts save files in the main HERE directory
-        output_path = os.path.join(HERE, output_filename)
+        # The scripts save generated files in the assets directory
+        assets_dir = os.path.join(HERE, "assets")
+        output_path = os.path.join(assets_dir, output_filename)
         
         if not os.path.exists(output_path):
-            # Fallback: search for the generated file type in the main dir
-            for f in os.listdir(HERE):
+            # Fallback: search for the generated file type in the assets dir
+            for f in os.listdir(assets_dir):
                 if f.endswith(('.wav', '.pdf', '.pptx', '.docx')) and not f.startswith("temp_"):
-                    output_path = os.path.join(HERE, f)
+                    output_path = os.path.join(assets_dir, f)
                     output_filename = f
                     break
 
@@ -161,7 +167,7 @@ class TTSRequest(BaseModel):
 
 
 @app.get("/tts/voices")
-def list_tts_voices():
+def list_tts_voices(user: dict = Depends(get_current_user)):
     return {
         "providers": tts_service.available_providers(),
         "voices": tts_service.voice_catalog(),
@@ -169,7 +175,9 @@ def list_tts_voices():
 
 
 @app.post("/tts")
-async def synthesize_speech(request: TTSRequest):
+async def synthesize_speech(
+    request: TTSRequest, user: dict = Depends(get_current_user)
+):
     try:
         result = await tts_service.synthesize(
             request.text,
@@ -192,6 +200,18 @@ async def synthesize_speech(request: TTSRequest):
         },
     )
 
+
+@app.get("/api/privacy")
+def privacy_info():
+    return {
+        "version": agent_store.PRIVACY_VERSION,
+        "retention_days": agent_store.retention_days(),
+        "notice_url": "/privacy.html",
+    }
+
+
+# Authentication (register / login / logout / me / account deletion)
+app.include_router(auth_routes.router)
 
 # Voice Agent Studio API (companies, FDE onboarding, test calls)
 app.include_router(agent_routes.router)
