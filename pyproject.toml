@@ -6,10 +6,11 @@ requires-python = ">=3.11"
 dependencies = [
     "edge-tts",
     "fastapi",
-    "gTTS",
     "matplotlib",
+    "openai>=3.74.1",
     "pydub",
     "python-docx",
+    "python-dotenv>=1.2.4",
     "python-multipart",
     "python-pptx",
     "reportlab",
@@ -18,3 +19,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

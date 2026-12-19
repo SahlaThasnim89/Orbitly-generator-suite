@@ -29,7 +29,7 @@
             transform: scale(1.02);
         }
         .card-hover {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
         .card-hover:hover {
             transform: translateY(-4px);
@@ -49,147 +49,220 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        /* Prevent iOS Safari from zooming when form fields are focused */
+        @media (max-width: 640px) {
+            input, select, textarea { font-size: 16px; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
     <!-- Modern Glassmorphism Nav -->
     <nav class="glass-nav sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <!-- Orbit Logo SVG -->
-                <div class="h-9 w-9 bg-indigo-900 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-md">
+                <div class="h-9 w-9 bg-indigo-900 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">
                     O
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold text-indigo-900 leading-tight">Orbitly SalesOS</h1>
-                    <p class="text-xs text-slate-500 leading-tight">Fixture Generation Suite</p>
+                <div class="min-w-0">
+                    <h1 class="text-lg font-bold text-indigo-900 leading-tight truncate">Orbitly</h1>
+                    <p class="text-xs text-slate-500 leading-tight">Generator Suite</p>
                 </div>
             </div>
             <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <a href="/voice_agent.html" class="text-indigo-900 font-semibold hover:text-teal-600 transition">Voice Agent Studio</a>
                 <a href="#" class="hover:text-teal-600 transition">Dashboard</a>
                 <a href="#" class="hover:text-teal-600 transition">Settings</a>
                 <button class="px-4 py-2 bg-indigo-900 text-white rounded-lg shadow-sm hover:bg-indigo-800 transition text-sm font-semibold">
                     Upgrade Plan
                 </button>
             </div>
+            <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-100 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium text-slate-600">
+            <a href="/voice_agent.html" class="block px-3 py-2 rounded-lg text-indigo-900 font-semibold hover:bg-slate-50">Voice Agent Studio</a>
+            <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-50">Dashboard</a>
+            <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-50">Settings</a>
+            <button class="w-full mt-2 px-4 py-2.5 bg-indigo-900 text-white rounded-lg hover:bg-indigo-800 transition text-sm font-semibold">Upgrade Plan</button>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <header class="max-w-7xl mx-auto px-6 pt-16 pb-12 text-center">
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-10 sm:pb-12 text-center">
         <span class="inline-block px-4 py-1.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold tracking-wider uppercase mb-4">
             Internal Operations Tool
         </span>
-        <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-            Generate Sales Assets Instantly
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+            Generate Business Assets Instantly
         </h2>
-        <p class="max-w-2xl mx-auto text-lg text-slate-600">
-            Upload your raw text or markdown files to automatically generate meeting audio, PDFs, PPTs, and spec documents.
+        <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600">
+            Pick a tool below — multi-voice audio, text to speech, PDF, or office documents — and generate your business assets instantly.
         </p>
     </header>
 
-    <!-- Main Grid -->
-    <main class="max-w-7xl mx-auto px-6 pb-24">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            <!-- Audio Generator Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-indigo-50 rounded-xl">
-                            <svg class="w-7 h-7 text-indigo-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-slate-900">Meeting Audio (WAV)</h3>
-                            <p class="text-sm text-slate-500">Paste transcript or upload a file</p>
-                        </div>
-                    </div>
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
 
-                    <!-- Paste Text Box -->
-                    <textarea id="audioText" rows="4" class="w-full border-2 border-slate-300 rounded-xl p-4 text-sm mb-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition font-mono" placeholder="[00:00] Harry: Hello...&#10;[00:05] Sahla: Hi Harry..."></textarea>
-                    
-                    <!-- OR Divider -->
-                    <div class="flex items-center my-3">
-                        <div class="flex-grow border-t border-slate-200"></div>
-                        <span class="px-3 text-xs text-slate-400 font-semibold">OR</span>
-                        <div class="flex-grow border-t border-slate-200"></div>
+        <!-- Voice Agent Studio Card -->
+        <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 rounded-2xl shadow-sm overflow-hidden card-hover mb-8">
+            <div class="p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 bg-white/10 rounded-xl shrink-0">
+                        <svg class="w-7 h-7 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
                     </div>
-
-                    <!-- File Upload Box -->
-                    <div id="audioDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-4 text-center mb-6">
-                        <input type="file" id="audioFile" accept=".md,.txt" class="hidden">
-                        <p class="text-sm font-medium text-slate-700"><span id="audioFileName">Click to upload .md / .txt</span></p>
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 bg-teal-400/20 text-teal-200 rounded-full text-[10px] font-bold tracking-wider uppercase mb-2">New</span>
+                        <h3 class="text-xl font-bold text-white">Voice Agent Studio</h3>
+                        <p class="text-sm text-indigo-200 mt-1 max-w-xl">Train a per-company AI voice agent with the FDE onboarding agent, edit its knowledge base, and test real text or voice calls.</p>
                     </div>
-
-                    <button onclick="generateAudio()" id="audioBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                        Generate Audio
-                    </button>
-                    <div id="audioStatus" class="mt-4 text-sm text-center h-5"></div>
                 </div>
+                <a href="/voice_agent.html" class="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-indigo-900 font-semibold rounded-xl hover:bg-teal-50 transition">
+                    Open Studio →
+                </a>
+            </div>
+        </div>
+
+        <!-- Tool hint tiles -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+
+            <!-- Audio tile -->
+            <button type="button" onclick="openTool('audio')" data-tool="audio" class="tool-tile text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover transition">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-indigo-50 rounded-xl">
+                        <svg class="w-7 h-7 text-indigo-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 border border-slate-200 rounded-full px-2.5 py-0.5">2 tools</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Audio</h3>
+                <p class="text-sm text-slate-500 mt-1">Multi-Voice Audio &amp; Text to Speech — turn a dialogue transcript or any text into spoken audio.</p>
+                <span class="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-teal-600">Open <span aria-hidden="true">→</span></span>
+            </button>
+
+            <!-- PDF tile -->
+            <button type="button" onclick="openTool('pdf')" data-tool="pdf" class="tool-tile text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover transition">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-teal-50 rounded-xl">
+                        <svg class="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 border border-slate-200 rounded-full px-2.5 py-0.5">1 tool</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">PDF</h3>
+                <p class="text-sm text-slate-500 mt-1">Generate your PDF — a reportlab generated document built from your data file.</p>
+                <span class="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-teal-600">Open <span aria-hidden="true">→</span></span>
+            </button>
+
+            <!-- Office Documents tile -->
+            <button type="button" onclick="openTool('docs')" data-tool="docs" class="tool-tile text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-6 card-hover transition">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-indigo-50 rounded-xl">
+                        <svg class="w-7 h-7 text-indigo-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 border border-slate-200 rounded-full px-2.5 py-0.5">2 tools</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Office Documents</h3>
+                <p class="text-sm text-slate-500 mt-1">PPTX presentation &amp; DOCX specification — upload a data file to generate each.</p>
+                <span class="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-teal-600">Open <span aria-hidden="true">→</span></span>
+            </button>
+
+        </div>
+
+        <!-- Tool workspace: opens below the hint tiles when one is clicked -->
+        <div id="toolWorkspace" class="hidden mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="flex items-start justify-between gap-3 sm:gap-4 px-5 sm:px-6 md:px-8 py-4 sm:py-5 border-b border-slate-100">
+                <div>
+                    <h3 id="workspaceTitle" class="text-xl font-bold text-slate-900"></h3>
+                    <p id="workspaceSubtitle" class="text-sm text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeTool()" class="shrink-0 text-sm font-semibold text-slate-500 hover:text-red-600 transition">✕ Close</button>
             </div>
 
-            <!-- Text-to-Speech Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover md:col-span-2">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-teal-50 rounded-xl">
-                            <svg class="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-slate-900">Text to Speech</h3>
-                            <p class="text-sm text-slate-500">Turn any text into speech — English, Malayalam, Hindi, Tamil</p>
-                        </div>
+            <div class="p-5 sm:p-6 md:p-8">
+
+                <!-- Audio tools: Multi-Voice + Text to Speech -->
+                <div id="tool-audio" class="tool-panel hidden">
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button type="button" onclick="switchAudioTab('multi')" id="audioTabMulti" class="px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-900 text-white shadow">Multi-Voice Audio</button>
+                        <button type="button" onclick="switchAudioTab('tts')" id="audioTabTts" class="px-4 py-2 rounded-xl text-sm font-semibold transition bg-white border border-slate-200 text-slate-600 hover:border-teal-400">Text to Speech</button>
                     </div>
 
-                    <textarea id="ttsText" rows="4" class="w-full border-2 border-slate-300 rounded-xl p-4 text-sm mb-4 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition" placeholder="Type or paste any text here..."></textarea>
+                    <!-- Multi-Voice Audio pane -->
+                    <div id="audioPaneMulti">
+                        <p class="text-sm text-slate-500 mb-4">Paste or upload a dialogue in <code class="text-slate-700">[00:00] Name: text</code> format. Speakers are detected automatically, then pick a voice for each.</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-                        <select id="ttsVoice" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
-                            <option value="en-US-AriaNeural">English (US) · Aria (female)</option>
-                            <option value="en-US-GuyNeural">English (US) · Guy (male)</option>
-                            <option value="en-GB-SoniaNeural">English (UK) · Sonia (female)</option>
-                            <option value="en-IN-NeerjaNeural">English (India) · Neerja (female)</option>
-                            <option value="en-IN-PrabhatNeural">English (India) · Prabhat (male)</option>
-                            <option value="ml-IN-SobhanaNeural">Malayalam · Sobhana (female)</option>
-                            <option value="ml-IN-MidhunNeural">Malayalam · Midhun (male)</option>
-                            <option value="hi-IN-SwaraNeural">Hindi · Swara (female)</option>
-                            <option value="hi-IN-MadhurNeural">Hindi · Madhur (male)</option>
-                            <option value="ta-IN-PallaviNeural">Tamil · Pallavi (female)</option>
-                            <option value="ta-IN-ValluvarNeural">Tamil · Valluvar (male)</option>
-                        </select>
-                        <select id="ttsProvider" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
-                            <option value="auto" selected>Provider: Auto</option>
-                            <option value="edge">Provider: Edge (online)</option>
-                            <option value="piper">Provider: Piper (local)</option>
-                        </select>
-                        <select id="ttsRate" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
-                            <option value="" selected>Speed: Normal</option>
-                            <option value="+15%">Speed: Fast (+15%)</option>
-                            <option value="-15%">Speed: Slow (-15%)</option>
-                        </select>
+                        <!-- Paste Text Box -->
+                        <textarea id="audioText" rows="4" class="w-full border-2 border-slate-300 rounded-xl p-4 text-sm mb-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition font-mono" placeholder="[00:00] Harry: Hello...&#10;[00:05] Sahla: Hi Harry..."></textarea>
+
+                        <!-- OR Divider -->
+                        <div class="flex items-center my-3">
+                            <div class="flex-grow border-t border-slate-200"></div>
+                            <span class="px-3 text-xs text-slate-400 font-semibold">OR</span>
+                            <div class="flex-grow border-t border-slate-200"></div>
+                        </div>
+
+                        <!-- File Upload Box -->
+                        <div id="audioDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-4 text-center mb-4">
+                            <input type="file" id="audioFile" accept=".md,.txt" class="hidden">
+                            <p class="text-sm font-medium text-slate-700"><span id="audioFileName">Click to upload .md / .txt</span></p>
+                        </div>
+
+                        <!-- Speakers detected from the transcript + voice pickers -->
+                        <div id="audioSpeakers" class="mb-5">
+                            <p class="text-xs text-slate-400">Speakers are detected automatically from lines like <code>[00:00] Name: text</code>, then you can pick a voice for each.</p>
+                        </div>
+
+                        <button onclick="generateAudio()" id="audioBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            Generate Audio
+                        </button>
+                        <div id="audioStatus" class="mt-4 text-sm text-center h-5"></div>
+                        <div id="audioPlayer" class="mt-4 hidden"></div>
                     </div>
 
-                    <button onclick="generateTTS()" id="ttsBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                        Generate Speech
-                    </button>
-                    <div id="ttsStatus" class="mt-4 text-sm text-center h-5"></div>
-                    <div id="ttsPlayer" class="mt-4 hidden"></div>
+                    <!-- Text to Speech pane -->
+                    <div id="audioPaneTts" class="hidden">
+                        <p class="text-sm text-slate-500 mb-4">Type or paste any text and turn it into speech — English, Malayalam, Hindi or Tamil.</p>
+
+                        <textarea id="ttsText" rows="4" class="w-full border-2 border-slate-300 rounded-xl p-4 text-sm mb-4 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition" placeholder="Type or paste any text here..."></textarea>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                            <select id="ttsVoice" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                                <option value="en-US-AriaNeural">English (US) · Aria (female)</option>
+                                <option value="en-US-GuyNeural">English (US) · Guy (male)</option>
+                                <option value="en-GB-SoniaNeural">English (UK) · Sonia (female)</option>
+                                <option value="en-IN-NeerjaNeural">English (India) · Neerja (female)</option>
+                                <option value="en-IN-PrabhatNeural">English (India) · Prabhat (male)</option>
+                                <option value="ml-IN-SobhanaNeural">Malayalam · Sobhana (female)</option>
+                                <option value="ml-IN-MidhunNeural">Malayalam · Midhun (male)</option>
+                                <option value="hi-IN-SwaraNeural">Hindi · Swara (female)</option>
+                                <option value="hi-IN-MadhurNeural">Hindi · Madhur (male)</option>
+                                <option value="ta-IN-PallaviNeural">Tamil · Pallavi (female)</option>
+                                <option value="ta-IN-ValluvarNeural">Tamil · Valluvar (male)</option>
+                            </select>
+                            <select id="ttsProvider" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                                <option value="auto" selected>Provider: Auto</option>
+                                <option value="edge">Provider: Edge (online)</option>
+                                <option value="piper">Provider: Piper (local)</option>
+                            </select>
+                            <select id="ttsRate" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                                <option value="" selected>Speed: Normal</option>
+                                <option value="+15%">Speed: Fast (+15%)</option>
+                                <option value="-15%">Speed: Slow (-15%)</option>
+                            </select>
+                        </div>
+
+                        <button onclick="generateTTS()" id="ttsBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            Generate Speech
+                        </button>
+                        <div id="ttsStatus" class="mt-4 text-sm text-center h-5"></div>
+                        <div id="ttsPlayer" class="mt-4 hidden"></div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- PDF Generator Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-teal-50 rounded-xl">
-                            <svg class="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-slate-900">Generate your PDF</h3>
-                            <p class="text-sm text-slate-500">Reportlab generated document</p>
-                        </div>
-                    </div>
+                <!-- PDF tool -->
+                <div id="tool-pdf" class="tool-panel hidden">
+                    <p class="text-sm text-slate-500 mb-5">Upload the supplementary data file and generate the PDF document.</p>
 
                     <div id="pdfDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-8 text-center mb-6">
                         <input type="file" id="pdfFile" class="hidden">
@@ -203,73 +276,133 @@
                     </button>
                     <div id="pdfStatus" class="mt-4 text-sm text-center h-5"></div>
                 </div>
-            </div>
 
-            <!-- PPTX Generator Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-indigo-50 rounded-xl">
-                            <svg class="w-7 h-7 text-indigo-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
-                        </div>
+                <!-- Office Documents tool: PPTX + DOCX -->
+                <div id="tool-docs" class="tool-panel hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                        <!-- PPTX -->
                         <div>
-                            <h3 class="text-xl font-bold text-slate-900">Generate your PPTX</h3>
-                            <p class="text-sm text-slate-500">Create your Systems pitch</p>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="p-2.5 bg-indigo-50 rounded-xl">
+                                    <svg class="w-6 h-6 text-indigo-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900">Generate your PPTX</h4>
+                                    <p class="text-xs text-slate-500">Create your presentation</p>
+                                </div>
+                            </div>
+
+                            <div id="pptxDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-6 text-center mb-4">
+                                <input type="file" id="pptxFile" class="hidden">
+                                <svg class="w-9 h-9 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                <p class="text-sm font-medium text-slate-700"><span id="pptxFileName">Drop data file here</span> or <span class="text-teal-600">browse</span></p>
+                                <p class="text-xs text-slate-400 mt-1">Supplementary data to trigger build</p>
+                            </div>
+
+                            <button onclick="generate('pptx', 'pptxFile', 'pptxStatus', 'pptxBtn')" id="pptxBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                Generate Presentation
+                            </button>
+                            <div id="pptxStatus" class="mt-4 text-sm text-center h-5"></div>
                         </div>
-                    </div>
 
-                    <div id="pptxDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-8 text-center mb-6">
-                        <input type="file" id="pptxFile" class="hidden">
-                        <svg class="w-10 h-10 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <p class="text-sm font-medium text-slate-700"><span id="pptxFileName">Drop data file here</span> or <span class="text-teal-600">browse</span></p>
-                        <p class="text-xs text-slate-400 mt-1">Supplementary data to trigger build</p>
-                    </div>
-
-                    <button onclick="generate('pptx', 'pptxFile', 'pptxStatus', 'pptxBtn')" id="pptxBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                        Generate Presentation
-                    </button>
-                    <div id="pptxStatus" class="mt-4 text-sm text-center h-5"></div>
-                </div>
-            </div>
-
-            <!-- DOCX Generator Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover">
-                <div class="p-8">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="p-3 bg-teal-50 rounded-xl">
-                            <svg class="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
+                        <!-- DOCX -->
                         <div>
-                            <h3 class="text-xl font-bold text-slate-900">Create Your DOCX</h3>
-                            <p class="text-sm text-slate-500">Word document specifications</p>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="p-2.5 bg-teal-50 rounded-xl">
+                                    <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900">Create Your DOCX</h4>
+                                    <p class="text-xs text-slate-500">Word document specifications</p>
+                                </div>
+                            </div>
+
+                            <div id="docxDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-6 text-center mb-4">
+                                <input type="file" id="docxFile" class="hidden">
+                                <svg class="w-9 h-9 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                <p class="text-sm font-medium text-slate-700"><span id="docxFileName">Drop data file here</span> or <span class="text-teal-600">browse</span></p>
+                                <p class="text-xs text-slate-400 mt-1">Supplementary data to trigger build</p>
+                            </div>
+
+                            <button onclick="generate('docx', 'docxFile', 'docxStatus', 'docxBtn')" id="docxBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                Generate Document
+                            </button>
+                            <div id="docxStatus" class="mt-4 text-sm text-center h-5"></div>
                         </div>
-                    </div>
 
-                    <div id="docxDropzone" class="dropzone cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-8 text-center mb-6">
-                        <input type="file" id="docxFile" class="hidden">
-                        <svg class="w-10 h-10 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <p class="text-sm font-medium text-slate-700"><span id="docxFileName">Drop data file here</span> or <span class="text-teal-600">browse</span></p>
-                        <p class="text-xs text-slate-400 mt-1">Supplementary data to trigger build</p>
                     </div>
-
-                    <button onclick="generate('docx', 'docxFile', 'docxStatus', 'docxBtn')" id="docxBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                        Generate Document
-                    </button>
-                    <div id="docxStatus" class="mt-4 text-sm text-center h-5"></div>
                 </div>
-            </div>
 
+            </div>
         </div>
+
     </main>
 
-    <footer class="text-center py-8 border-t border-slate-200 bg-white">
-        <p class="text-sm text-slate-500">Orbitly SalesOS &copy; 2026 · Revenue intelligence for freight & logistics sales teams</p>
+    <footer class="text-center py-8 px-4 border-t border-slate-200 bg-white">
+        <p class="text-sm text-slate-500">Orbitly &copy; 2026 · AI voice &amp; document tools for modern businesses</p>
     </footer>
 
     <script>
+        // ------------------------------------------------------------------
+        // Tool tiles + workspace panel
+        // ------------------------------------------------------------------
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const btn = document.getElementById('mobileMenuBtn');
+            const open = !menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(open));
+        }
+
+        const TOOL_META = {
+            audio: { title: 'Audio Tools', subtitle: 'Multi-Voice Audio and Text to Speech' },
+            pdf: { title: 'PDF Generator', subtitle: 'Reportlab generated document' },
+            docs: { title: 'Office Documents', subtitle: 'PPTX presentation and DOCX specifications' },
+        };
+
+        function openTool(tool) {
+            const meta = TOOL_META[tool];
+            if (!meta) return;
+            document.getElementById('workspaceTitle').textContent = meta.title;
+            document.getElementById('workspaceSubtitle').textContent = meta.subtitle;
+            document.querySelectorAll('.tool-panel').forEach((panel) => panel.classList.add('hidden'));
+            const panel = document.getElementById('tool-' + tool);
+            if (panel) panel.classList.remove('hidden');
+            const workspace = document.getElementById('toolWorkspace');
+            workspace.classList.remove('hidden');
+            document.querySelectorAll('.tool-tile').forEach((tile) => {
+                const active = tile.dataset.tool === tool;
+                tile.classList.toggle('border-slate-200', !active);
+                tile.classList.toggle('border-teal-500', active);
+                tile.classList.toggle('ring-2', active);
+                tile.classList.toggle('ring-teal-200', active);
+            });
+            if (tool === 'audio') switchAudioTab('multi');
+            requestAnimationFrame(() => workspace.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        }
+
+        function closeTool() {
+            document.getElementById('toolWorkspace').classList.add('hidden');
+            document.querySelectorAll('.tool-tile').forEach((tile) => {
+                tile.classList.remove('border-teal-500', 'ring-2', 'ring-teal-200');
+                tile.classList.add('border-slate-200');
+            });
+        }
+
+        function switchAudioTab(tab) {
+            document.getElementById('audioPaneMulti').classList.toggle('hidden', tab !== 'multi');
+            document.getElementById('audioPaneTts').classList.toggle('hidden', tab !== 'tts');
+            const activeCls = 'px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-900 text-white shadow';
+            const idleCls = 'px-4 py-2 rounded-xl text-sm font-semibold transition bg-white border border-slate-200 text-slate-600 hover:border-teal-400';
+            document.getElementById('audioTabMulti').className = tab === 'multi' ? activeCls : idleCls;
+            document.getElementById('audioTabTts').className = tab === 'tts' ? activeCls : idleCls;
+        }
+
+        // ------------------------------------------------------------------
         // Setup drag and drop and click listeners for all dropzones
+        // ------------------------------------------------------------------
         const dropzones = ['audio', 'pdf', 'pptx', 'docx'];
-        
+
         dropzones.forEach(type => {
             const dropzone = document.getElementById(`${type}Dropzone`);
             const fileInput = document.getElementById(`${type}File`);
@@ -306,6 +439,7 @@
                     fileNameSpan.textContent = e.dataTransfer.files[0].name;
                     btn.disabled = false;
                     btn.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
+                    fileInput.dispatchEvent(new Event('change'));
                 }
             });
         });
@@ -315,7 +449,7 @@
             const fileInput = document.getElementById(inputId);
             const statusDiv = document.getElementById(statusId);
             const btn = document.getElementById(btnId);
-            
+
             if (!fileInput.files.length) {
                 statusDiv.innerHTML = '<span class="text-red-500 font-medium">Please select a file first.</span>';
                 return;
@@ -326,7 +460,7 @@
             btn.disabled = true;
             btn.innerHTML = `<div class="loader"></div> Generating...`;
             statusDiv.innerHTML = '<span class="text-slate-500">Processing script...</span>';
-            
+
             const formData = new FormData();
             formData.append('file', fileInput.files[0]);
 
@@ -345,7 +479,7 @@
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                
+
                 // Extract filename from content-disposition header
                 const contentDisposition = response.headers.get('content-disposition');
                 let fileName = `generated_${type}.${type === 'audio' ? 'wav' : type}`;
@@ -353,7 +487,7 @@
                     const match = contentDisposition.match(/filename="(.+)"/);
                     if (match) fileName = match[1];
                 }
-                
+
                 a.download = fileName;
                 document.body.appendChild(a);
                 a.click();
@@ -371,38 +505,143 @@
             }
         }
 
-        // Smart function for Audio that accepts BOTH pasted text and uploaded files
+        // ---- Multi-voice dialogue audio ----
+        let ttsVoices = [];
+        let audioSpeakerVoices = {};
+        let audioUploadedText = '';
+        const DEFAULT_AUDIO_VOICES = ['en-US-AriaNeural', 'en-US-GuyNeural', 'en-IN-NeerjaNeural', 'en-IN-PrabhatNeural', 'en-GB-SoniaNeural'];
+
+        async function loadTtsVoices() {
+            try {
+                const res = await fetch('/tts/voices');
+                if (!res.ok) return;
+                const data = await res.json();
+                ttsVoices = data.voices || [];
+                renderSpeakerPickers();
+            } catch (err) { /* keep default voice list */ }
+        }
+
+        function parseTranscriptSpeakers(text) {
+            const speakers = [];
+            if (!text) return speakers;
+            const re = /^\[(\d{2}:\d{2})\]\s*([^:\n]{1,40}):\s*(.+)$/gm;
+            let match;
+            while ((match = re.exec(text)) !== null) {
+                const name = match[2].trim();
+                if (name && !speakers.includes(name)) speakers.push(name);
+            }
+            return speakers;
+        }
+
+        function currentAudioText() {
+            const textArea = document.getElementById('audioText');
+            return textArea.value.trim() ? textArea.value : audioUploadedText;
+        }
+
+        function renderSpeakerPickers() {
+            const box = document.getElementById('audioSpeakers');
+            if (!box) return;
+            const speakers = parseTranscriptSpeakers(currentAudioText());
+            box.innerHTML = '';
+            if (!speakers.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400">Speakers are detected automatically from lines like <code>[00:00] Name: text</code>, then you can pick a voice for each.</p>';
+                return;
+            }
+            const title = document.createElement('p');
+            title.className = 'text-xs text-slate-500 mb-2';
+            title.textContent = 'Voices for detected speakers:';
+            box.appendChild(title);
+
+            const voices = ttsVoices.length
+                ? ttsVoices
+                : DEFAULT_AUDIO_VOICES.map((id) => ({ id, label: id }));
+            const grid = document.createElement('div');
+            grid.className = 'space-y-2';
+
+            speakers.forEach((speaker, index) => {
+                if (!audioSpeakerVoices[speaker]) {
+                    const preferred = DEFAULT_AUDIO_VOICES[index % DEFAULT_AUDIO_VOICES.length];
+                    audioSpeakerVoices[speaker] = voices.some((v) => v.id === preferred) ? preferred : voices[0].id;
+                }
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3';
+                const label = document.createElement('span');
+                label.className = 'text-sm font-semibold text-slate-700 w-32 shrink-0 truncate';
+                label.textContent = speaker;
+                const select = document.createElement('select');
+                select.className = 'flex-1 border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition bg-white';
+                let found = false;
+                voices.forEach((voice) => {
+                    const option = document.createElement('option');
+                    option.value = voice.id;
+                    option.textContent = voice.label;
+                    if (voice.id === audioSpeakerVoices[speaker]) {
+                        option.selected = true;
+                        found = true;
+                    }
+                    select.appendChild(option);
+                });
+                if (!found) {
+                    const option = document.createElement('option');
+                    option.value = audioSpeakerVoices[speaker];
+                    option.textContent = audioSpeakerVoices[speaker];
+                    option.selected = true;
+                    select.appendChild(option);
+                }
+                select.addEventListener('change', () => {
+                    audioSpeakerVoices[speaker] = select.value;
+                });
+                row.appendChild(label);
+                row.appendChild(select);
+                grid.appendChild(row);
+            });
+            box.appendChild(grid);
+        }
+
         async function generateAudio() {
             const textArea = document.getElementById('audioText');
             const fileInput = document.getElementById('audioFile');
             const statusDiv = document.getElementById('audioStatus');
             const btn = document.getElementById('audioBtn');
-            
-            let fileToSend = null;
+            const playerDiv = document.getElementById('audioPlayer');
 
-            // 1. Check if user pasted text
+            let fileToSend = null;
+            let sourceText = '';
+
             if (textArea.value.trim()) {
-                const blob = new Blob([textArea.value], { type: 'text/plain' });
+                sourceText = textArea.value;
+                const blob = new Blob([sourceText], { type: 'text/plain' });
                 fileToSend = new File([blob], "pasted_transcript.txt", { type: "text/plain" });
-            } 
-            // 2. If no text, check if user uploaded a file
-            else if (fileInput.files.length > 0) {
+            } else if (fileInput.files.length > 0) {
                 fileToSend = fileInput.files[0];
-            } 
-            // 3. If neither, show error
-            else {
-                statusDiv.innerHTML = '<span class="text-red-500 font-medium">Please paste text or upload a file.</span>';
+                sourceText = audioUploadedText;
+            } else {
+                statusDiv.className = 'mt-4 text-sm text-center h-5 text-red-500 font-medium';
+                statusDiv.textContent = 'Please paste a transcript or upload a file.';
                 return;
             }
 
-            // Update UI to Loading State
+            const speakers = parseTranscriptSpeakers(sourceText);
+            if (!speakers.length) {
+                statusDiv.className = 'mt-4 text-sm text-center h-5 text-red-500 font-medium';
+                statusDiv.textContent = 'No dialogue lines found. Use lines like [00:00] Speaker: Text';
+                return;
+            }
+
+            const voiceMap = {};
+            speakers.forEach((speaker) => {
+                if (audioSpeakerVoices[speaker]) voiceMap[speaker] = audioSpeakerVoices[speaker];
+            });
+
             const originalBtnText = btn.textContent;
             btn.disabled = true;
-            btn.innerHTML = `<div class="loader"></div> Generating...`;
-            statusDiv.innerHTML = '<span class="text-slate-500">Processing script...</span>';
-            
+            btn.innerHTML = `<div class="loader"></div> Generating audio...`;
+            statusDiv.className = 'mt-4 text-sm text-center h-5 text-slate-500';
+            statusDiv.textContent = `Synthesizing ${speakers.length} voice${speakers.length > 1 ? 's' : ''}...`;
+
             const formData = new FormData();
             formData.append('file', fileToSend);
+            formData.append('voice_map', JSON.stringify(voiceMap));
 
             try {
                 const response = await fetch(`/generate/audio`, {
@@ -417,31 +656,67 @@
 
                 const blobRes = await response.blob();
                 const url = window.URL.createObjectURL(blobRes);
-                const a = document.createElement('a');
-                a.href = url;
-                
-                const contentDisposition = response.headers.get('content-disposition');
-                let fileName = `generated_audio.wav`;
-                if (contentDisposition) {
-                    const match = contentDisposition.match(/filename="(.+)"/);
-                    if (match) fileName = match[1];
-                }
-                
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                window.URL.revokeObjectURL(url);
+                const lines = response.headers.get('X-Audio-Lines');
+                const duration = response.headers.get('X-Audio-Duration-Sec');
+                const isMp3 = (blobRes.type || '').includes('mpeg') || (blobRes.type || '').includes('mp3');
+                const ext = isMp3 ? 'mp3' : 'wav';
 
-                statusDiv.innerHTML = '<span class="text-teal-600 font-semibold flex items-center justify-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Success! Download started</span>';
+                const meta = document.createElement('div');
+                meta.className = 'flex items-center justify-between text-xs text-slate-500 mb-2';
+                const info = document.createElement('span');
+                const bits = [];
+                bits.push(speakers.length + ' speaker' + (speakers.length > 1 ? 's' : ''));
+                if (lines) bits.push(lines + ' lines');
+                if (duration) bits.push(Math.round(parseFloat(duration)) + 's');
+                info.textContent = bits.join(' · ');
+                const download = document.createElement('a');
+                download.href = url;
+                download.download = `multi_voice_audio.${ext}`;
+                download.className = 'text-teal-600 font-semibold hover:underline';
+                download.textContent = `Download ${ext.toUpperCase()}`;
+                meta.appendChild(info);
+                meta.appendChild(download);
+
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.autoplay = true;
+                audio.src = url;
+                audio.className = 'w-full';
+
+                playerDiv.innerHTML = '';
+                playerDiv.appendChild(audio);
+                playerDiv.appendChild(meta);
+                playerDiv.classList.remove('hidden');
+
+                statusDiv.className = 'mt-4 text-sm text-center h-5 text-teal-600 font-semibold';
+                statusDiv.textContent = 'Success! Audio generated';
             } catch (error) {
                 console.error('Error:', error);
-                statusDiv.innerHTML = `<span class="text-red-500 font-medium">Error: ${error.message}</span>`;
+                statusDiv.className = 'mt-4 text-sm text-center h-5 text-red-500 font-medium';
+                statusDiv.textContent = 'Error: ' + error.message;
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalBtnText;
             }
         }
+
+        // Wire speaker detection to the transcript textarea and uploaded file
+        document.getElementById('audioText').addEventListener('input', renderSpeakerPickers);
+        document.getElementById('audioFile').addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    audioUploadedText = String(reader.result || '');
+                    renderSpeakerPickers();
+                };
+                reader.readAsText(e.target.files[0]);
+            } else {
+                audioUploadedText = '';
+                renderSpeakerPickers();
+            }
+        });
+        loadTtsVoices();
+
         // Text-to-speech: any text -> downloadable audio with inline preview
         async function generateTTS() {
             const text = document.getElementById('ttsText').value.trim();

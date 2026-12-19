@@ -1,16 +1,27 @@
+import json
 import os
+import re
 import shutil
 import uuid
 import subprocess
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from dotenv import load_dotenv
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import agent_routes
+import agent_store
+import make_audio
 import tts_service
 
+load_dotenv()
+
 app = FastAPI(title="Orbitly Generator API")
+
+# Persist voice-agent companies, configs and call logs in SQLite
+agent_store.init_db()
 
 # Allow CORS for frontend
 app.add_middleware(
@@ -18,7 +29,14 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Disposition", "X-TTS-Provider", "X-TTS-Voice"],
+    expose_headers=[
+        "Content-Disposition",
+        "X-TTS-Provider",
+        "X-TTS-Voice",
+        "X-Audio-Speakers",
+        "X-Audio-Lines",
+        "X-Audio-Duration-Sec",
+    ],
 )
 
 # Define the main project directory
@@ -28,7 +46,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(HERE, "temp_uploads"), exist_ok=True)
 
 @app.post("/generate/{doc_type}")
-async def generate_document(doc_type: str, file: UploadFile = File(...)):
+async def generate_document(
+    doc_type: str,
+    file: UploadFile = File(...),
+    voice_map: str | None = Form(None),
+):
     job_id = str(uuid.uuid4())
     job_dir = os.path.join(HERE, "temp_uploads", job_id)
     os.makedirs(job_dir, exist_ok=True)
@@ -43,15 +65,45 @@ async def generate_document(doc_type: str, file: UploadFile = File(...)):
     
     try:
         if doc_type == "audio":
-            script_name = "make_audio.py"
-            # Pass the uploaded file as an absolute path argument
-            cmd = ["python", os.path.join(HERE, script_name), input_path]
-            process = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
-            
-            base = os.path.splitext(os.path.basename(input_path))[0]
-            output_filename = f"{base}_audio.wav"
-            
-        elif doc_type == "pdf":
+            with open(input_path, "r", encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            mapping = {}
+            if voice_map:
+                try:
+                    mapping = json.loads(voice_map)
+                except json.JSONDecodeError as exc:
+                    raise HTTPException(
+                        status_code=400, detail="voice_map must be valid JSON."
+                    ) from exc
+                if not isinstance(mapping, dict):
+                    raise HTTPException(
+                        status_code=400,
+                        detail="voice_map must be a JSON object of speaker -> voice id.",
+                    )
+            try:
+                result = await make_audio.generate_audio_from_transcript(
+                    text, voice_map=mapping
+                )
+            except make_audio.TranscriptError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+            base = os.path.splitext(os.path.basename(file.filename or "transcript"))[0]
+            safe_base = re.sub(r"[^A-Za-z0-9._-]+", "_", base) or "transcript"
+            extension = "wav" if result["media_type"] == "audio/wav" else "mp3"
+            headers = {
+                "Content-Disposition": f'attachment; filename="{safe_base}_audio.{extension}"',
+                "X-Audio-Speakers": str(len(result["speakers"])),
+                "X-Audio-Lines": str(result["lines"]),
+            }
+            if result["duration_sec"] is not None:
+                headers["X-Audio-Duration-Sec"] = f"{result['duration_sec']:.1f}"
+            return Response(
+                content=result["audio"],
+                media_type=result["media_type"],
+                headers=headers,
+            )
+
+        if doc_type == "pdf":
             script_name = "make_pdf.py"
             cmd = ["python", os.path.join(HERE, script_name)]
             process = subprocess.run(cmd, capture_output=True, text=True, cwd=HERE)
@@ -95,6 +147,8 @@ async def generate_document(doc_type: str, file: UploadFile = File(...)):
         # Send the file back to the user
         return FileResponse(output_path, filename=output_filename)
 
+    except HTTPException:
+        raise
     except Exception as e:
         # Clean up temp folder if needed, but leave generated files for download
         raise HTTPException(status_code=500, detail=str(e))
@@ -138,6 +192,9 @@ async def synthesize_speech(request: TTSRequest):
         },
     )
 
+
+# Voice Agent Studio API (companies, FDE onboarding, test calls)
+app.include_router(agent_routes.router)
 
 # Serve the frontend
 app.mount("/", StaticFiles(directory=".", html=True), name="static")

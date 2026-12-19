@@ -5,6 +5,9 @@ venv
 __pycache__
 *.pyc
 temp_uploads
+data
+.env
+.pytest_cache
 *.wav
 ~$*
 Dockerfile
