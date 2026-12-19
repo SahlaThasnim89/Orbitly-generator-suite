@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Agent Studio · Orbitly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0D9488;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulse-rec {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .record-pulse { animation: pulse-rec 1.2s ease-in-out infinite; }
+        .scroll-area::-webkit-scrollbar { width: 6px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        /* Prevent iOS Safari from zooming when form fields are focused */
+        @media (max-width: 640px) {
+            input, select, textarea { font-size: 16px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Nav -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center gap-3">
+            <a href="/" class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="h-8 w-8 sm:h-9 sm:w-9 bg-indigo-900 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">O</div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold text-indigo-900 leading-tight truncate">Orbitly Voice Agent Studio</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-tight truncate">FDE onboarding · Per-company voice agents</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-3 sm:gap-6 text-sm font-medium text-slate-600 shrink-0">
+                <a href="/" class="hover:text-teal-600 transition whitespace-nowrap text-xs sm:text-sm">← Generator Suite</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Provider status banner -->
+    <div id="statusBanner" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 lg:gap-6">
+
+            <!-- Sidebar -->
+            <aside class="lg:col-span-1">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <h2 class="font-bold text-slate-900 mb-1">Companies</h2>
+                    <p class="text-xs text-slate-500 mb-3">Each company gets its own trained voice agent.</p>
+                    <div id="companyList" class="space-y-1 mb-4"></div>
+                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                        <input id="newCompanyName" placeholder="New company name" class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition">
+                        <input id="newCompanyIndustry" placeholder="Industry (optional)" class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition">
+                        <button onclick="createCompany()" id="createCompanyBtn" class="w-full bg-indigo-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-indigo-800 transition disabled:opacity-50">
+                            + Add Company
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main panel -->
+            <section class="lg:col-span-3">
+
+                <div id="emptyState" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center">
+                    <div class="text-4xl mb-3">🏢</div>
+                    <h2 class="text-xl font-bold text-slate-900 mb-1">No company selected</h2>
+                    <p class="text-sm text-slate-500">Create a company on the left, then let the FDE agent interview you to train its voice agent.</p>
+                </div>
+
+                <div id="companyPanel" class="hidden">
+
+                    <!-- Company header -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-5 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+                        <div class="min-w-0">
+                            <h2 id="companyTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 break-words"></h2>
+                            <p id="companySubtitle" class="text-sm text-slate-500 mt-1"></p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+                            <button onclick="deleteCompany()" class="text-xs text-red-500 hover:text-red-700 font-semibold">Delete</button>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-5" id="tabs">
+                        <button data-tab="fde" onclick="switchTab('fde')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">FDE Onboarding</button>
+                        <button data-tab="config" onclick="switchTab('config')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Config Editor</button>
+                        <button data-tab="call" onclick="switchTab('call')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Test Call</button>
+                        <button data-tab="logs" onclick="switchTab('logs')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Call Logs</button>
+                    </div>
+
+                    <!-- FDE tab -->
+                    <div id="tab-fde" class="tab-panel hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[460px] sm:min-h-[580px]">
+                                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-bold text-slate-900">FDE Agent</h3>
+                                        <p class="text-xs text-slate-500">Interviews you and saves each detail with tools</p>
+                                    </div>
+                                    <button onclick="resetFdeChat()" class="text-xs text-slate-500 hover:text-red-600 font-semibold">Reset chat</button>
+                                </div>
+                                <div id="fdeMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-area max-h-[50vh] sm:max-h-[430px]"></div>
+                                <div class="p-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+                                    <textarea id="fdeInput" rows="2" class="flex-1 border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition" placeholder="Tell the FDE agent about your business, or paste your website/FAQ text..."></textarea>
+                                    <button onclick="sendFde()" id="fdeSendBtn" class="bg-indigo-900 text-white font-semibold px-5 py-3 rounded-xl hover:bg-indigo-800 transition text-sm disabled:opacity-50">Send</button>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                <h3 class="font-bold text-slate-900">Live configuration</h3>
+                                <p class="text-xs text-slate-500 mb-4">Updates as the FDE agent saves details.</p>
+                                <div id="fdeConfigSummary" class="text-sm space-y-3"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Config Editor tab -->
+                    <div id="tab-config" class="tab-panel hidden space-y-5">
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-900 mb-4">Business information</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Business name</span>
+                                    <input id="cfgBizName" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Industry</span>
+                                    <input id="cfgBizIndustry" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm md:col-span-2"><span class="font-medium text-slate-700">Description</span>
+                                    <textarea id="cfgBizDescription" rows="2" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Phone</span>
+                                    <input id="cfgBizPhone" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Email</span>
+                                    <input id="cfgBizEmail" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Website</span>
+                                    <input id="cfgBizWebsite" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Hours</span>
+                                    <input id="cfgBizHours" placeholder="e.g. Mon–Sat, 9 AM – 7 PM" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm md:col-span-2"><span class="font-medium text-slate-700">Address</span>
+                                    <input id="cfgBizAddress" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-900 mb-4">Agent persona</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Agent name</span>
+                                    <input id="cfgAgentName" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Voice</span>
+                                    <select id="cfgAgentVoice" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition bg-white"></select></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Tone</span>
+                                    <input id="cfgAgentTone" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <div class="block text-sm">
+                                    <span class="font-medium text-slate-700">Languages</span>
+                                    <div class="mt-2 flex flex-wrap gap-4">
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgLangEn" class="accent-teal-600"> English</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgLangMl" class="accent-teal-600"> Malayalam</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgLangHi" class="accent-teal-600"> Hindi</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgLangTa" class="accent-teal-600"> Tamil</label>
+                                    </div>
+                                </div>
+                                <label class="block text-sm md:col-span-2"><span class="font-medium text-slate-700">Greeting</span>
+                                    <textarea id="cfgAgentGreeting" rows="2" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
+                                <label class="block text-sm md:col-span-2"><span class="font-medium text-slate-700">Fallback message (when audio/text is unclear)</span>
+                                    <input id="cfgAgentFallback" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900">Services &amp; pricing</h3>
+                                <button onclick="addServiceRow()" class="text-xs font-semibold text-teal-600 hover:text-teal-800">+ Add service</button>
+                            </div>
+                            <div id="servicesList" class="space-y-2"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900">FAQs</h3>
+                                <button onclick="addFaqRow()" class="text-xs font-semibold text-teal-600 hover:text-teal-800">+ Add FAQ</button>
+                            </div>
+                            <div id="faqsList" class="space-y-2"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                                <h3 class="font-bold text-slate-900 mb-4">Booking</h3>
+                                <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 mb-3">
+                                    <input type="checkbox" id="cfgBookingEnabled" class="accent-teal-600"> Allow appointment booking
+                                </label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Booking instructions</span>
+                                    <textarea id="cfgBookingInstructions" rows="4" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                                <h3 class="font-bold text-slate-900 mb-4">Escalation to a human</h3>
+                                <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 mb-3">
+                                    <input type="checkbox" id="cfgEscalationEnabled" class="accent-teal-600"> Allow escalation
+                                </label>
+                                <label class="block text-sm mb-3"><span class="font-medium text-slate-700">Human contact (phone / WhatsApp)</span>
+                                    <input id="cfgEscalationContact" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <label class="block text-sm mb-3"><span class="font-medium text-slate-700">Triggers (one per line)</span>
+                                    <textarea id="cfgEscalationTriggers" rows="3" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
+                                <label class="block text-sm"><span class="font-medium text-slate-700">Handoff message</span>
+                                    <textarea id="cfgEscalationMessage" rows="2" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-900 mb-4">Policies (one per line)</h3>
+                            <textarea id="cfgPolicies" rows="3" class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-4">
+                            <button onclick="saveConfig()" id="saveConfigBtn" class="bg-indigo-900 text-white font-semibold py-3 px-6 rounded-xl hover:bg-indigo-800 transition disabled:opacity-50 text-sm">Save configuration</button>
+                            <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                                <input type="checkbox" id="cfgReady" class="accent-teal-600"> Mark as ready
+                            </label>
+                            <span id="configStatus" class="text-sm font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <!-- Test Call tab -->
+                    <div id="tab-call" class="tab-panel hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[460px] sm:min-h-[580px]">
+                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Test Call Simulator</h3>
+                                    <p class="text-xs text-slate-500">Type a message or record your voice — the agent replies and speaks back</p>
+                                </div>
+                                <button onclick="newCall()" class="text-xs text-slate-500 hover:text-indigo-700 font-semibold">New call</button>
+                            </div>
+                            <div id="callMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-area max-h-[45vh] sm:max-h-[410px]"></div>
+                            <div id="callNotice" class="hidden mx-4 mb-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-2"></div>
+                            <div class="p-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                                <input id="callInput" placeholder="Type what the caller says..." onkeydown="if(event.key==='Enter'){sendCallText()}" class="flex-1 border-2 border-slate-300 rounded-xl px-4 py-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition">
+                                <button onclick="sendCallText()" id="callSendBtn" class="bg-indigo-900 text-white font-semibold px-5 py-3 rounded-xl hover:bg-indigo-800 transition text-sm disabled:opacity-50">Send</button>
+                                <button onclick="toggleRecord()" id="micBtn" class="bg-teal-600 text-white font-semibold px-5 py-3 rounded-xl hover:bg-teal-700 transition text-sm disabled:opacity-50">🎤 Record</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call Logs tab -->
+                    <div id="tab-logs" class="tab-panel hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-900 mb-1">Call Logs</h3>
+                            <p class="text-xs text-slate-500 mb-4">Every test call is stored with its transcript, outcome and actions.</p>
+                            <div id="callsContainer" class="overflow-x-auto"></div>
+                            <div id="callDetail"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="text-center py-8 px-4 border-t border-slate-200 bg-white mt-8">
+        <p class="text-sm text-slate-500">Orbitly Voice Agent Studio &copy; 2026 · FDE onboarding for enterprise voice agents</p>
+    </footer>
+
+    <script>
+        // ------------------------------------------------------------------
+        // State
+        // ------------------------------------------------------------------
+        const state = {
+            companies: [],
+            current: null,
+            tab: 'fde',
+            voices: [],
+            status: null,
+        };
+        const callSessions = {};
+        const ROW_INPUT = 'w-full border-2 border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:border-teal-500 outline-none transition bg-white';
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = text;
+            return node;
+        }
+
+        function esc(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // ------------------------------------------------------------------
+        // Status + voices
+        // ------------------------------------------------------------------
+        function statusChip(label, ok, detail) {
+            const span = el(
+                'span',
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ' +
+                    (ok ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-amber-50 text-amber-800 border-amber-200')
+            );
+            span.textContent = label + ': ' + detail;
+            return span;
+        }
+
+        async function loadStatus() {
+            const res = await fetch('/api/status');
+            if (!res.ok) return;
+            const data = await res.json();
+            state.status = data;
+            const banner = document.getElementById('statusBanner');
+            banner.innerHTML = '';
+            const wrap = el('div', 'flex flex-wrap items-center gap-2');
+            wrap.appendChild(statusChip('LLM', data.llm.configured, data.llm.configured ? `${data.llm.provider} · ${data.llm.model}` : 'not configured'));
+            wrap.appendChild(statusChip('Speech-to-text', data.stt.configured, data.stt.configured ? `${data.stt.provider} · ${data.stt.model}` : 'not configured'));
+            wrap.appendChild(statusChip('TTS', true, (data.tts && data.tts.providers ? data.tts.providers.join(', ') : 'edge')));
+            banner.appendChild(wrap);
+            if (!data.llm.configured) {
+                const hint = el('div', 'mt-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs px-4 py-2');
+                hint.textContent = 'To enable the FDE agent and voice agent, add a free GROQ_API_KEY to a .env file in the project root (see .env.example) and restart the server. Config editing and company management work without a key.';
+                banner.appendChild(hint);
+            }
+        }
+
+        async function loadVoices() {
+            try {
+                const res = await fetch('/tts/voices');
+                if (!res.ok) return;
+                const data = await res.json();
+                state.voices = data.voices || [];
+            } catch (err) {
+                state.voices = [];
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Companies
+        // ------------------------------------------------------------------
+        async function refreshCompaniesList() {
+            const res = await fetch('/api/companies');
+            if (!res.ok) return;
+            state.companies = await res.json();
+            renderCompanyList();
+        }
+
+        function renderCompanyList() {
+            const box = document.getElementById('companyList');
+            box.innerHTML = '';
+            if (!state.companies.length) {
+                box.appendChild(el('p', 'text-xs text-slate-400 px-1 py-2', 'No companies yet. Add one below.'));
+                return;
+            }
+            state.companies.forEach((company) => {
+                const active = state.current && state.current.id === company.id;
+                const btn = el(
+                    'button',
+                    'w-full text-left px-3 py-2 rounded-lg text-sm transition ' +
+                        (active ? 'bg-indigo-900 text-white' : 'hover:bg-slate-100 text-slate-700')
+                );
+                btn.appendChild(el('div', 'font-semibold truncate', company.name));
+                btn.appendChild(
+                    el('div', 'text-xs truncate ' + (active ? 'text-indigo-200' : 'text-slate-400'),
+                        (company.industry || 'General') + ' · ' + (company.status === 'ready' ? 'Ready' : 'Draft'))
+                );
+                btn.onclick = () => selectCompany(company.id);
+                box.appendChild(btn);
+            });
+        }
+
+        async function selectCompany(id) {
+            const res = await fetch(`/api/companies/${id}`);
+            if (!res.ok) return;
+            state.current = await res.json();
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('companyPanel').classList.remove('hidden');
+            document.getElementById('callMessages').innerHTML = '';
+            showCallNotice(null);
+            renderCompanyList();
+            renderCompanyHeader();
+            switchTab(state.tab || 'fde');
+        }
+
+        async function createCompany() {
+            const nameInput = document.getElementById('newCompanyName');
+            const industryInput = document.getElementById('newCompanyIndustry');
+            const name = nameInput.value.trim();
+            if (!name) {
+                nameInput.focus();
+                return;
+            }
+            const btn = document.getElementById('createCompanyBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/companies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, industry: industryInput.value.trim() }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not create company');
+                nameInput.value = '';
+                industryInput.value = '';
+                await refreshCompaniesList();
+                await selectCompany(data.id);
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteCompany() {
+            if (!state.current) return;
+            if (!confirm(`Delete "${state.current.name}" and all its data?`)) return;
+            const res = await fetch(`/api/companies/${state.current.id}`, { method: 'DELETE' });
+            if (!res.ok) return;
+            state.current = null;
+            document.getElementById('companyPanel').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+            await refreshCompaniesList();
+        }
+
+        function renderCompanyHeader() {
+            const company = state.current;
+            if (!company) return;
+            const config = company.config || {};
+            document.getElementById('companyTitle').textContent = company.name;
+            const business = config.business || {};
+            document.getElementById('companySubtitle').textContent =
+                (business.industry || 'General') + (business.hours ? ' · ' + business.hours : '');
+            const badge = document.getElementById('statusBadge');
+            const ready = config.status === 'ready';
+            badge.textContent = ready ? 'Ready' : 'Draft';
+            badge.className =
+                'px-3 py-1 rounded-full text-xs font-bold ' +
+                (ready
+                    ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                    : 'bg-amber-50 text-amber-700 border border-amber-200');
+        }
+
+        // ------------------------------------------------------------------
+        // Tabs
+        // ------------------------------------------------------------------
+        function switchTab(tab) {
+            state.tab = tab;
+            document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
+            const panel = document.getElementById('tab-' + tab);
+            if (panel) panel.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                const active = btn.dataset.tab === tab;
+                btn.className =
+                    'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition ' +
+                    (active
+                        ? 'bg-indigo-900 text-white shadow'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:border-teal-400');
+            });
+            if (!state.current) return;
+            if (tab === 'fde') {
+                loadFdeMessages();
+                renderConfigSummary();
+            }
+            if (tab === 'config') fillConfigForm(state.current.config);
+            if (tab === 'logs') loadCalls();
+            if (tab === 'call') {
+                const box = document.getElementById('callMessages');
+                if (!box.children.length) {
+                    addSystemMessage('call', 'New call started. Say hello or type a message.');
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // FDE onboarding chat
+        // ------------------------------------------------------------------
+        function appendFdeBubble(role, content, tools) {
+            const box = document.getElementById('fdeMessages');
+            const wrap = el('div', role === 'user' ? 'flex justify-end' : 'flex justify-start');
+            const bubble = el(
+                'div',
+                role === 'user'
+                    ? 'max-w-[85%] bg-indigo-900 text-white rounded-2xl rounded-br-sm px-4 py-2 text-sm whitespace-pre-wrap'
+                    : 'max-w-[90%] bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-2 text-sm whitespace-pre-wrap'
+            );
+            bubble.textContent = content;
+            if (tools && tools.length) {
+                const chips = el('div', 'mt-2 flex flex-wrap gap-1');
+                tools.forEach((name) => {
+                    chips.appendChild(el('span', 'text-[10px] bg-teal-50 text-teal-700 border border-teal-200 rounded-full px-2 py-0.5 font-semibold', '🔧 ' + name));
+                });
+                bubble.appendChild(chips);
+            }
+            wrap.appendChild(bubble);
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+            return wrap;
+        }
+
+        async function loadFdeMessages() {
+            const company = state.current;
+            if (!company) return;
+            const box = document.getElementById('fdeMessages');
+            box.innerHTML = '';
+            let messages = [];
+            try {
+                const res = await fetch(`/api/companies/${company.id}/fde/messages`);
+                if (res.ok) messages = await res.json();
+            } catch (err) { /* ignore */ }
+            if (!messages.length) {
+                appendFdeBubble(
+                    'assistant',
+                    "Hi! I'm your FDE agent. I'll help you configure the voice agent for " + company.name +
+                        ". Tell me about your business, or paste your website/FAQ text and I'll extract the details."
+                );
+                return;
+            }
+            messages.forEach((message) => appendFdeBubble(message.role, message.content));
+        }
+
+        async function sendFde() {
+            const textarea = document.getElementById('fdeInput');
+            const message = textarea.value.trim();
+            if (!message || !state.current) return;
+            textarea.value = '';
+            appendFdeBubble('user', message);
+            const btn = document.getElementById('fdeSendBtn');
+            btn.disabled = true;
+            const thinking = appendFdeBubble('assistant', 'Thinking…');
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/fde/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'FDE request failed');
+                thinking.remove();
+                appendFdeBubble('assistant', data.reply, data.tools_used);
+                if (data.config) {
+                    state.current.config = data.config;
+                    renderConfigSummary();
+                    renderCompanyHeader();
+                    await refreshCompaniesList();
+                }
+            } catch (err) {
+                thinking.remove();
+                appendFdeBubble('assistant', '⚠️ ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function resetFdeChat() {
+            if (!state.current) return;
+            if (!confirm('Clear the FDE onboarding chat history? (The saved configuration stays.)')) return;
+            await fetch(`/api/companies/${state.current.id}/fde/messages`, { method: 'DELETE' });
+            loadFdeMessages();
+        }
+
+        function renderConfigSummary() {
+            const box = document.getElementById('fdeConfigSummary');
+            box.innerHTML = '';
+            const company = state.current;
+            if (!company) return;
+            const config = company.config || {};
+            const business = config.business || {};
+            const agent = config.agent || {};
+            const booking = config.booking || {};
+            const escalation = config.escalation || {};
+            const languageNames = { en: 'English', ml: 'Malayalam', hi: 'Hindi', ta: 'Tamil' };
+
+            const row = (label, value) => {
+                const line = el('div', 'flex gap-2');
+                line.appendChild(el('span', 'text-slate-400 w-24 shrink-0 text-xs pt-0.5', label));
+                line.appendChild(el('span', 'text-slate-800 break-words', value || '—'));
+                return line;
+            };
+
+            box.appendChild(row('Status', (config.status === 'ready' ? '✅ Ready' : '📝 Draft')));
+            box.appendChild(row('Business', business.name + (business.industry ? ' · ' + business.industry : '')));
+            if (business.hours) box.appendChild(row('Hours', business.hours));
+            if (business.address) box.appendChild(row('Address', business.address));
+            if (business.phone || business.email) box.appendChild(row('Contact', [business.phone, business.email].filter(Boolean).join(' · ')));
+            box.appendChild(row('Agent', (agent.name || '—') + ' · ' + (agent.voice || '—')));
+            box.appendChild(row('Languages', (agent.languages || []).map((code) => languageNames[code] || code).join(', ')));
+
+            const services = config.services || [];
+            const servicesWrap = el('div', 'flex gap-2');
+            servicesWrap.appendChild(el('span', 'text-slate-400 w-24 shrink-0 text-xs pt-0.5', 'Services'));
+            const svcBox = el('div', 'space-y-1');
+            if (!services.length) {
+                svcBox.appendChild(el('span', 'text-slate-400', '— none yet —'));
+            } else {
+                services.forEach((service) => {
+                    const line = el('div', 'text-slate-800', '• ' + service.name + (service.price ? ' — ' + service.price : ''));
+                    svcBox.appendChild(line);
+                });
+            }
+            servicesWrap.appendChild(svcBox);
+            box.appendChild(servicesWrap);
+
+            const faqs = config.faqs || [];
+            const faqsWrap = el('div', 'flex gap-2');
+            faqsWrap.appendChild(el('span', 'text-slate-400 w-24 shrink-0 text-xs pt-0.5', 'FAQs'));
+            faqsWrap.appendChild(el('span', 'text-slate-800', faqs.length ? faqs.length + ' saved' : '— none yet —'));
+            box.appendChild(faqsWrap);
+
+            box.appendChild(row('Booking', booking.enabled ? 'Enabled' : 'Disabled'));
+            box.appendChild(row('Escalation', escalation.enabled ? ('Enabled' + (escalation.contact ? ' · ' + escalation.contact : '')) : 'Disabled'));
+            box.appendChild(row('Policies', (config.policies || []).length ? (config.policies || []).length + ' saved' : '— none yet —'));
+
+            const actions = el('div', 'pt-3 border-t border-slate-100 flex gap-2');
+            const editBtn = el('button', 'text-xs font-semibold text-teal-600 hover:text-teal-800', 'Open config editor →');
+            editBtn.onclick = () => switchTab('config');
+            const testBtn = el('button', 'text-xs font-semibold text-indigo-700 hover:text-indigo-900', 'Test call →');
+            testBtn.onclick = () => switchTab('call');
+            actions.appendChild(editBtn);
+            actions.appendChild(testBtn);
+            box.appendChild(actions);
+        }
+
+        // ------------------------------------------------------------------
+        // Config editor
+        // ------------------------------------------------------------------
+        function addServiceRow(service) {
+            const data = service || {};
+            const row = el('div', 'svc-row grid grid-cols-2 sm:grid-cols-12 gap-2 items-center');
+            row.innerHTML =
+                `<input data-field="name" placeholder="Service name" value="${esc(data.name || '')}" class="${ROW_INPUT} col-span-2 sm:col-span-3">` +
+                `<input data-field="price" placeholder="Price" value="${esc(data.price || '')}" class="${ROW_INPUT} sm:col-span-2">` +
+                `<input data-field="duration" placeholder="Duration" value="${esc(data.duration || '')}" class="${ROW_INPUT} sm:col-span-2">` +
+                `<input data-field="description" placeholder="Description" value="${esc(data.description || '')}" class="${ROW_INPUT} col-span-2 sm:col-span-4">` +
+                `<button type="button" class="col-span-2 sm:col-span-1 text-red-500 hover:text-red-700 text-xs font-semibold py-1 text-left sm:text-center">Remove</button>`;
+            row.querySelector('button').onclick = () => row.remove();
+            document.getElementById('servicesList').appendChild(row);
+        }
+
+        function addFaqRow(faq) {
+            const data = faq || {};
+            const row = el('div', 'faq-row grid grid-cols-2 sm:grid-cols-12 gap-2 items-start');
+            row.innerHTML =
+                `<input data-field="question" placeholder="Question" value="${esc(data.question || '')}" class="${ROW_INPUT} col-span-2 sm:col-span-5">` +
+                `<input data-field="answer" placeholder="Answer" value="${esc(data.answer || '')}" class="${ROW_INPUT} col-span-2 sm:col-span-6">` +
+                `<button type="button" class="col-span-2 sm:col-span-1 text-red-500 hover:text-red-700 text-xs font-semibold mt-1 sm:mt-2 text-left sm:text-center">Remove</button>`;
+            row.querySelector('button').onclick = () => row.remove();
+            document.getElementById('faqsList').appendChild(row);
+        }
+
+        function fillConfigForm(config) {
+            const cfg = config || {};
+            const biz = cfg.business || {};
+            const agent = cfg.agent || {};
+            const booking = cfg.booking || {};
+            const escalation = cfg.escalation || {};
+
+            const set = (id, value) => { document.getElementById(id).value = value || ''; };
+            set('cfgBizName', biz.name);
+            set('cfgBizIndustry', biz.industry);
+            set('cfgBizDescription', biz.description);
+            set('cfgBizPhone', biz.phone);
+            set('cfgBizEmail', biz.email);
+            set('cfgBizWebsite', biz.website);
+            set('cfgBizAddress', biz.address);
+            set('cfgBizHours', biz.hours);
+
+            set('cfgAgentName', agent.name);
+            set('cfgAgentTone', agent.tone);
+            set('cfgAgentGreeting', agent.greeting);
+            set('cfgAgentFallback', agent.fallback_message);
+
+            const voiceSelect = document.getElementById('cfgAgentVoice');
+            voiceSelect.innerHTML = '';
+            let voices = state.voices && state.voices.length ? state.voices.slice() : [];
+            if (agent.voice && !voices.some((voice) => voice.id === agent.voice)) {
+                voices.push({ id: agent.voice, label: agent.voice });
+            }
+            voices.forEach((voice) => {
+                const option = document.createElement('option');
+                option.value = voice.id;
+                option.textContent = voice.label;
+                if (voice.id === agent.voice) option.selected = true;
+                voiceSelect.appendChild(option);
+            });
+
+            const languages = agent.languages || ['en'];
+            document.getElementById('cfgLangEn').checked = languages.includes('en');
+            document.getElementById('cfgLangMl').checked = languages.includes('ml');
+            document.getElementById('cfgLangHi').checked = languages.includes('hi');
+            document.getElementById('cfgLangTa').checked = languages.includes('ta');
+
+            const servicesBox = document.getElementById('servicesList');
+            servicesBox.innerHTML = '';
+            (cfg.services || []).forEach(addServiceRow);
+            if (!(cfg.services || []).length) addServiceRow();
+
+            const faqsBox = document.getElementById('faqsList');
+            faqsBox.innerHTML = '';
+            (cfg.faqs || []).forEach(addFaqRow);
+            if (!(cfg.faqs || []).length) addFaqRow();
+
+            document.getElementById('cfgBookingEnabled').checked = booking.enabled !== false;
+            set('cfgBookingInstructions', booking.instructions);
+
+            document.getElementById('cfgEscalationEnabled').checked = escalation.enabled !== false;
+            set('cfgEscalationContact', escalation.contact);
+            document.getElementById('cfgEscalationTriggers').value = (escalation.triggers || []).join('\n');
+            set('cfgEscalationMessage', escalation.message);
+
+            document.getElementById('cfgPolicies').value = (cfg.policies || []).join('\n');
+            document.getElementById('cfgReady').checked = cfg.status === 'ready';
+            document.getElementById('configStatus').textContent = '';
+        }
+
+        function collectConfig() {
+            const val = (id) => document.getElementById(id).value.trim();
+            const services = Array.from(document.querySelectorAll('#servicesList .svc-row')).map((row) => {
+                const get = (field) => row.querySelector(`[data-field="${field}"]`).value.trim();
+                return { name: get('name'), price: get('price'), description: get('description'), duration: get('duration') };
+            }).filter((service) => service.name);
+            const faqs = Array.from(document.querySelectorAll('#faqsList .faq-row')).map((row) => {
+                const get = (field) => row.querySelector(`[data-field="${field}"]`).value.trim();
+                return { question: get('question'), answer: get('answer') };
+            }).filter((faq) => faq.question && faq.answer);
+            const lines = (id) => document.getElementById(id).value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
+            return {
+                business: {
+                    name: val('cfgBizName'),
+                    industry: val('cfgBizIndustry'),
+                    description: val('cfgBizDescription'),
+                    phone: val('cfgBizPhone'),
+                    email: val('cfgBizEmail'),
+                    website: val('cfgBizWebsite'),
+                    address: val('cfgBizAddress'),
+                    hours: val('cfgBizHours'),
+                },
+                services,
+                faqs,
+                agent: {
+                    name: val('cfgAgentName'),
+                    tone: val('cfgAgentTone'),
+                    voice: val('cfgAgentVoice'),
+                    greeting: val('cfgAgentGreeting'),
+                    fallback_message: val('cfgAgentFallback'),
+                    languages: ['en', 'ml', 'hi', 'ta'].filter((code) => {
+                        const checkbox = document.getElementById('cfgLang' + code[0].toUpperCase() + code[1]);
+                        return checkbox && checkbox.checked;
+                    }),
+                },
+                booking: {
+                    enabled: document.getElementById('cfgBookingEnabled').checked,
+                    instructions: val('cfgBookingInstructions'),
+                },
+                escalation: {
+                    enabled: document.getElementById('cfgEscalationEnabled').checked,
+                    contact: val('cfgEscalationContact'),
+                    triggers: lines('cfgEscalationTriggers'),
+                    message: val('cfgEscalationMessage'),
+                },
+                policies: lines('cfgPolicies'),
+                status: document.getElementById('cfgReady').checked ? 'ready' : 'draft',
+            };
+        }
+
+        async function saveConfig() {
+            if (!state.current) return;
+            const btn = document.getElementById('saveConfigBtn');
+            const status = document.getElementById('configStatus');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            status.textContent = '';
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ config: collectConfig() }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Save failed');
+                state.current = data;
+                renderCompanyHeader();
+                await refreshCompaniesList();
+                status.textContent = 'Saved ✓';
+                status.className = 'text-sm text-teal-600 font-semibold';
+            } catch (err) {
+                status.textContent = err.message;
+                status.className = 'text-sm text-red-500 font-semibold';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save configuration';
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Test call (text + mic)
+        // ------------------------------------------------------------------
+        function addSystemMessage(containerId, text) {
+            const box = document.getElementById(containerId);
+            const wrap = el('div', 'flex justify-center');
+            wrap.appendChild(el('span', 'text-xs text-slate-400 bg-slate-100 rounded-full px-3 py-1', text));
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function appendCallBubble(role, text, options) {
+            const opts = options || {};
+            const box = document.getElementById('callMessages');
+            const wrap = el('div', role === 'user' ? 'flex justify-end' : 'flex justify-start');
+            const bubble = el(
+                'div',
+                role === 'user'
+                    ? 'max-w-[85%] bg-indigo-900 text-white rounded-2xl rounded-br-sm px-4 py-2 text-sm whitespace-pre-wrap'
+                    : 'max-w-[90%] bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-2 text-sm whitespace-pre-wrap'
+            );
+            if (opts.voice) {
+                bubble.appendChild(el('div', 'text-[10px] uppercase tracking-wide mb-1 ' + (role === 'user' ? 'text-indigo-200' : 'text-slate-400'), '🎤 voice'));
+            }
+            bubble.appendChild(el('div', '', text));
+            if (opts.tools && opts.tools.length) {
+                const chips = el('div', 'mt-2 flex flex-wrap gap-1');
+                opts.tools.forEach((tool) => {
+                    const ok = tool.ok !== false;
+                    chips.appendChild(
+                        el(
+                            'span',
+                            'text-[10px] rounded-full px-2 py-0.5 font-semibold border ' +
+                                (ok ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-red-50 text-red-700 border-red-200'),
+                            '🔧 ' + (tool.name || 'tool')
+                        )
+                    );
+                });
+                bubble.appendChild(chips);
+            }
+            if (opts.audioB64 && opts.audioMime) {
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.autoplay = true;
+                audio.className = 'mt-2 w-full';
+                audio.src = `data:${opts.audioMime};base64,${opts.audioB64}`;
+                bubble.appendChild(audio);
+            }
+            if (opts.note) {
+                bubble.appendChild(el('div', 'mt-1 text-xs text-amber-700', opts.note));
+            }
+            wrap.appendChild(bubble);
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function showCallNotice(text) {
+            const notice = document.getElementById('callNotice');
+            if (!text) {
+                notice.classList.add('hidden');
+                notice.textContent = '';
+                return;
+            }
+            notice.textContent = text;
+            notice.classList.remove('hidden');
+        }
+
+        function setCallBusy(busy) {
+            document.getElementById('callSendBtn').disabled = busy;
+            const micBtn = document.getElementById('micBtn');
+            if (!(mediaRecorder && mediaRecorder.state === 'recording')) {
+                micBtn.disabled = busy;
+            }
+        }
+
+        function handleAgentResult(data) {
+            appendCallBubble('assistant', data.reply, {
+                tools: data.tool_calls,
+                audioB64: data.audio_b64,
+                audioMime: data.audio_mime,
+                note: data.tts_error ? ('Audio unavailable: ' + data.tts_error) : null,
+            });
+            if (data.outcome) {
+                showCallNotice(data.escalated ? 'Call escalated to a human — handoff requested.' : null);
+            }
+        }
+
+        async function sendCallText() {
+            const input = document.getElementById('callInput');
+            const text = input.value.trim();
+            if (!text || !state.current) return;
+            input.value = '';
+            appendCallBubble('user', text);
+            const sessionId = callSessions[state.current.id] || null;
+            setCallBusy(true);
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/agent/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, session_id: sessionId }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Agent request failed');
+                callSessions[state.current.id] = data.session_id;
+                handleAgentResult(data);
+            } catch (err) {
+                appendCallBubble('assistant', '⚠️ ' + err.message);
+            } finally {
+                setCallBusy(false);
+            }
+        }
+
+        async function sendCallVoice(blob) {
+            if (!state.current) return;
+            const sessionId = callSessions[state.current.id] || null;
+            const formData = new FormData();
+            const mime = blob.type || 'audio/webm';
+            const extension = mime.includes('mp4') ? 'mp4' : (mime.includes('ogg') ? 'ogg' : 'webm');
+            formData.append('audio', blob, 'recording.' + extension);
+            if (sessionId) formData.append('session_id', sessionId);
+
+            setCallBusy(true);
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/agent/voice`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Voice request failed');
+                callSessions[state.current.id] = data.session_id;
+                appendCallBubble('user', data.transcript || '(audio)', { voice: true });
+                handleAgentResult(data);
+            } catch (err) {
+                appendCallBubble('assistant', '⚠️ ' + err.message);
+            } finally {
+                setCallBusy(false);
+            }
+        }
+
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordStream = null;
+
+        async function toggleRecord() {
+            const micBtn = document.getElementById('micBtn');
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                return;
+            }
+            if (!state.current) return;
+            if (!navigator.mediaDevices || !window.MediaRecorder) {
+                appendCallBubble('assistant', '⚠️ Microphone recording is not supported in this browser. Use text chat instead.');
+                return;
+            }
+            try {
+                recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (err) {
+                appendCallBubble('assistant', '⚠️ Microphone permission denied. Please allow microphone access and try again.');
+                return;
+            }
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(recordStream);
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+            };
+            mediaRecorder.onstop = async () => {
+                if (recordStream) {
+                    recordStream.getTracks().forEach((track) => track.stop());
+                    recordStream = null;
+                }
+                micBtn.textContent = '🎤 Record';
+                micBtn.classList.remove('bg-red-600', 'record-pulse');
+                micBtn.classList.add('bg-teal-600');
+                const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                mediaRecorder = null;
+                if (blob.size > 0) await sendCallVoice(blob);
+            };
+            mediaRecorder.start();
+            micBtn.textContent = '⏹ Stop & Send';
+            micBtn.classList.remove('bg-teal-600');
+            micBtn.classList.add('bg-red-600', 'record-pulse');
+        }
+
+        async function newCall() {
+            if (!state.current) return;
+            const sessionId = callSessions[state.current.id];
+            delete callSessions[state.current.id];
+            if (sessionId) {
+                try {
+                    await fetch(`/api/companies/${state.current.id}/agent/reset`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ session_id: sessionId }),
+                    });
+                } catch (err) { /* ignore */ }
+            }
+            document.getElementById('callMessages').innerHTML = '';
+            showCallNotice(null);
+            addSystemMessage('call', 'New call started. Say hello or type a message.');
+        }
+
+        // ------------------------------------------------------------------
+        // Call logs
+        // ------------------------------------------------------------------
+        async function loadCalls() {
+            if (!state.current) return;
+            const box = document.getElementById('callsContainer');
+            const detail = document.getElementById('callDetail');
+            box.innerHTML = '';
+            detail.innerHTML = '';
+            let calls = [];
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/calls`);
+                if (res.ok) calls = await res.json();
+            } catch (err) { /* ignore */ }
+            if (!calls.length) {
+                box.appendChild(el('p', 'text-sm text-slate-400 text-center py-8', 'No calls yet. Run a test call to see it here.'));
+                return;
+            }
+            const table = el('table', 'w-full min-w-[560px] text-sm text-left');
+            const thead = el('thead');
+            const headRow = el('tr', 'text-xs uppercase tracking-wide text-slate-400 border-b border-slate-200');
+            ['Started', 'Channel', 'Outcome', 'Preview', ''].forEach((label) => headRow.appendChild(el('th', 'py-2 pr-4 font-semibold', label)));
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+            const tbody = el('tbody');
+            calls.forEach((call) => {
+                const row = el('tr', 'border-b border-slate-100 last:border-0');
+                row.appendChild(el('td', 'py-2 pr-4 text-slate-600 whitespace-nowrap', new Date(call.created_at).toLocaleString()));
+                row.appendChild(el('td', 'py-2 pr-4', call.channel));
+                const outcomeCell = el('td', 'py-2 pr-4');
+                outcomeCell.appendChild(el('span', 'text-xs font-semibold rounded-full px-2 py-0.5 bg-slate-100 text-slate-700', call.outcome || '—'));
+                row.appendChild(outcomeCell);
+                row.appendChild(el('td', 'py-2 pr-4 text-slate-600 max-w-xs truncate', call.preview || ''));
+                const actionCell = el('td', 'py-2 text-right');
+                const viewBtn = el('button', 'text-xs font-semibold text-teal-600 hover:text-teal-800', 'View');
+                viewBtn.onclick = () => viewCall(call.id);
+                actionCell.appendChild(viewBtn);
+                row.appendChild(actionCell);
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            box.appendChild(table);
+        }
+
+        async function viewCall(callId) {
+            const res = await fetch(`/api/calls/${callId}`);
+            if (!res.ok) return;
+            const call = await res.json();
+            const detail = document.getElementById('callDetail');
+            detail.innerHTML = '';
+            const card = el('div', 'border border-slate-200 rounded-xl p-5 mt-4 bg-slate-50');
+            card.appendChild(el('h4', 'font-bold text-slate-900 mb-1', 'Call ' + call.id));
+            card.appendChild(el('p', 'text-xs text-slate-500 mb-4',
+                `${call.channel} · ${call.outcome || 'no outcome'} · ${new Date(call.created_at).toLocaleString()}`));
+
+            const transcript = el('div', 'space-y-2');
+            (call.transcript || []).forEach((turn) => {
+                const line = el('div', turn.role === 'user' ? 'text-sm text-indigo-900' : 'text-sm text-slate-700');
+                line.appendChild(el('span', 'font-semibold', (turn.role === 'user' ? 'Caller: ' : 'Agent: ')));
+                line.appendChild(el('span', '', turn.content || ''));
+                transcript.appendChild(line);
+            });
+            card.appendChild(transcript);
+
+            if (call.actions && call.actions.length) {
+                card.appendChild(el('h5', 'font-bold text-slate-900 mt-4 mb-1 text-sm', 'Actions'));
+                call.actions.forEach((action) => {
+                    card.appendChild(el('pre', 'text-xs bg-white border border-slate-200 rounded-lg p-2 mb-1 overflow-x-auto',
+                        action.type + ': ' + JSON.stringify(action.payload, null, 2)));
+                });
+            }
+            detail.appendChild(card);
+        }
+
+        // ------------------------------------------------------------------
+        // Init
+        // ------------------------------------------------------------------
+        async function init() {
+            await Promise.all([loadStatus(), loadVoices()]);
+            await refreshCompaniesList();
+            if (state.companies.length) await selectCompany(state.companies[0].id);
+        }
+        init();
+    </script>
+</body>
+</html>
