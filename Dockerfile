@@ -3,10 +3,16 @@ FROM python:3.11-slim
 # Install ffmpeg for pydub audio processing
 RUN apt-get update && apt-get install -y ffmpeg
 
+# uv handles dependency installation from the lockfile
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install dependencies first for better build caching
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 # Copy all your files
 COPY . .

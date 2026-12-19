@@ -129,6 +129,55 @@
                 </div>
             </div>
 
+            <!-- Text-to-Speech Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover md:col-span-2">
+                <div class="p-8">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="p-3 bg-teal-50 rounded-xl">
+                            <svg class="w-7 h-7 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900">Text to Speech</h3>
+                            <p class="text-sm text-slate-500">Turn any text into speech — English, Malayalam, Hindi, Tamil</p>
+                        </div>
+                    </div>
+
+                    <textarea id="ttsText" rows="4" class="w-full border-2 border-slate-300 rounded-xl p-4 text-sm mb-4 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition" placeholder="Type or paste any text here..."></textarea>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                        <select id="ttsVoice" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                            <option value="en-US-AriaNeural">English (US) · Aria (female)</option>
+                            <option value="en-US-GuyNeural">English (US) · Guy (male)</option>
+                            <option value="en-GB-SoniaNeural">English (UK) · Sonia (female)</option>
+                            <option value="en-IN-NeerjaNeural">English (India) · Neerja (female)</option>
+                            <option value="en-IN-PrabhatNeural">English (India) · Prabhat (male)</option>
+                            <option value="ml-IN-SobhanaNeural">Malayalam · Sobhana (female)</option>
+                            <option value="ml-IN-MidhunNeural">Malayalam · Midhun (male)</option>
+                            <option value="hi-IN-SwaraNeural">Hindi · Swara (female)</option>
+                            <option value="hi-IN-MadhurNeural">Hindi · Madhur (male)</option>
+                            <option value="ta-IN-PallaviNeural">Tamil · Pallavi (female)</option>
+                            <option value="ta-IN-ValluvarNeural">Tamil · Valluvar (male)</option>
+                        </select>
+                        <select id="ttsProvider" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                            <option value="auto" selected>Provider: Auto</option>
+                            <option value="edge">Provider: Edge (online)</option>
+                            <option value="piper">Provider: Piper (local)</option>
+                        </select>
+                        <select id="ttsRate" class="border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition bg-white">
+                            <option value="" selected>Speed: Normal</option>
+                            <option value="+15%">Speed: Fast (+15%)</option>
+                            <option value="-15%">Speed: Slow (-15%)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="generateTTS()" id="ttsBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl hover:bg-indigo-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Generate Speech
+                    </button>
+                    <div id="ttsStatus" class="mt-4 text-sm text-center h-5"></div>
+                    <div id="ttsPlayer" class="mt-4 hidden"></div>
+                </div>
+            </div>
+
             <!-- PDF Generator Card -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-hover">
                 <div class="p-8">
@@ -385,6 +434,61 @@
                 window.URL.revokeObjectURL(url);
 
                 statusDiv.innerHTML = '<span class="text-teal-600 font-semibold flex items-center justify-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Success! Download started</span>';
+            } catch (error) {
+                console.error('Error:', error);
+                statusDiv.innerHTML = `<span class="text-red-500 font-medium">Error: ${error.message}</span>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnText;
+            }
+        }
+        // Text-to-speech: any text -> downloadable audio with inline preview
+        async function generateTTS() {
+            const text = document.getElementById('ttsText').value.trim();
+            const voice = document.getElementById('ttsVoice').value;
+            const provider = document.getElementById('ttsProvider').value;
+            const rate = document.getElementById('ttsRate').value;
+            const statusDiv = document.getElementById('ttsStatus');
+            const btn = document.getElementById('ttsBtn');
+            const playerDiv = document.getElementById('ttsPlayer');
+
+            if (!text) {
+                statusDiv.innerHTML = '<span class="text-red-500 font-medium">Please enter some text first.</span>';
+                return;
+            }
+
+            const originalBtnText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader"></div> Synthesizing...`;
+            statusDiv.innerHTML = '<span class="text-slate-500">Generating speech...</span>';
+
+            try {
+                const response = await fetch('/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, voice, provider, rate: rate || null })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Speech generation failed');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const usedVoice = response.headers.get('X-TTS-Voice') || voice;
+                const usedProvider = response.headers.get('X-TTS-Provider') || provider;
+                const ext = blob.type === 'audio/wav' ? 'wav' : 'mp3';
+
+                playerDiv.classList.remove('hidden');
+                playerDiv.innerHTML = `
+                    <audio controls autoplay class="w-full mb-2" src="${url}"></audio>
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>${usedProvider} · ${usedVoice}</span>
+                        <a href="${url}" download="orbitly_tts.${ext}" class="text-teal-600 font-semibold hover:underline">Download ${ext.toUpperCase()}</a>
+                    </div>`;
+
+                statusDiv.innerHTML = '<span class="text-teal-600 font-semibold flex items-center justify-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Success! Speech generated</span>';
             } catch (error) {
                 console.error('Error:', error);
                 statusDiv.innerHTML = `<span class="text-red-500 font-medium">Error: ${error.message}</span>`;

@@ -3,9 +3,12 @@ import shutil
 import uuid
 import subprocess
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+import tts_service
 
 app = FastAPI(title="Orbitly Generator API")
 
@@ -15,6 +18,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-TTS-Provider", "X-TTS-Voice"],
 )
 
 # Define the main project directory
@@ -94,6 +98,46 @@ async def generate_document(doc_type: str, file: UploadFile = File(...)):
     except Exception as e:
         # Clean up temp folder if needed, but leave generated files for download
         raise HTTPException(status_code=500, detail=str(e))
+
+class TTSRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=tts_service.MAX_CHARS)
+    voice: str | None = None
+    provider: str = "auto"
+    rate: str | None = None
+
+
+@app.get("/tts/voices")
+def list_tts_voices():
+    return {
+        "providers": tts_service.available_providers(),
+        "voices": tts_service.voice_catalog(),
+    }
+
+
+@app.post("/tts")
+async def synthesize_speech(request: TTSRequest):
+    try:
+        result = await tts_service.synthesize(
+            request.text,
+            voice=request.voice,
+            provider=request.provider,
+            rate=request.rate,
+        )
+    except tts_service.TTSError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    extension = "mp3" if result.media_type == "audio/mpeg" else "wav"
+    filename = f"tts_{uuid.uuid4().hex[:8]}.{extension}"
+    return Response(
+        content=result.data,
+        media_type=result.media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-TTS-Provider": result.provider,
+            "X-TTS-Voice": result.voice,
+        },
+    )
+
 
 # Serve the frontend
 app.mount("/", StaticFiles(directory=".", html=True), name="static")

@@ -1,0 +1,20 @@
+[project]
+name = "orbitly-generator"
+version = "0.1.0"
+description = "Orbitly sales asset generators: meeting audio, PDF, PPTX, DOCX, and text-to-speech."
+requires-python = ">=3.11"
+dependencies = [
+    "edge-tts",
+    "fastapi",
+    "gTTS",
+    "matplotlib",
+    "pydub",
+    "python-docx",
+    "python-multipart",
+    "python-pptx",
+    "reportlab",
+    "uvicorn",
+]
+
+[tool.uv]
+package = false
