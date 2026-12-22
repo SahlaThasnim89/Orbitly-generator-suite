@@ -33,6 +33,11 @@ ENV_KEYS = [
     "STT_API_KEY",
     "STT_BASE_URL",
     "STT_MODEL",
+    "DATABASE_URL",
+    "CORS_ORIGINS",
+    "CALL_RETENTION_DAYS",
+    "AUTH_SECRET",
+    "ACCESS_TOKEN_MINUTES",
 ]
 
 
@@ -44,7 +49,19 @@ def client(tmp_path, monkeypatch):
     agent_store.init_db()
     import app as app_module
 
-    return TestClient(app_module.app)
+    test_client = TestClient(app_module.app)
+    res = test_client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "tester@example.com",
+            "password": "password123",
+            "accept_privacy": True,
+        },
+    )
+    assert res.status_code == 201, res.text
+    test_client.headers.update({"Authorization": "Bearer " + res.json()["access_token"]})
+    return test_client
 
 
 @pytest.fixture(autouse=True)
@@ -394,8 +411,8 @@ def test_voice_endpoint_with_mocked_stt_and_tts(client, monkeypatch):
         [
             {
                 "role": "assistant",
-                "content": "Our clinic is open Monday to Saturday, 9 AM to 7 PM.",
-                "tool_calls": [],
+                    "content": "Our clinic is open Monday to Saturday, 9 AM to 6 PM.",
+                    "tool_calls": [],
             }
         ]
     )
@@ -410,7 +427,8 @@ def test_voice_endpoint_with_mocked_stt_and_tts(client, monkeypatch):
     assert res.status_code == 200
     data = res.json()
     assert data["transcript"] == "What are your timings?"
-    assert data["reply"].startswith("Our clinic")
+    assert "Our clinic is open Monday to Saturday" in data["reply"]
+    assert "AI assistant" in data["reply"] and "transcribed" in data["reply"]
     assert data["audio_b64"] is not None
     assert data["audio_mime"] == "audio/mpeg"
     assert data["voice"] == "en-IN-NeerjaNeural"

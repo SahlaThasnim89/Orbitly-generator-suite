@@ -49,6 +49,11 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        @keyframes voice-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+            50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+        }
+        .voice-listening { animation: voice-pulse 1.2s ease-in-out infinite; }
         /* Prevent iOS Safari from zooming when form fields are focused */
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px; }
@@ -72,21 +77,21 @@
             </div>
             <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
                 <a href="/voice_agent.html" class="text-indigo-900 font-semibold hover:text-teal-600 transition">Voice Agent Studio</a>
-                <a href="#" class="hover:text-teal-600 transition">Dashboard</a>
-                <a href="#" class="hover:text-teal-600 transition">Settings</a>
-                <button class="px-4 py-2 bg-indigo-900 text-white rounded-lg shadow-sm hover:bg-indigo-800 transition text-sm font-semibold">
-                    Upgrade Plan
+                <a href="/privacy.html" class="hover:text-teal-600 transition">Privacy</a>
+                <span data-auth-user class="hidden items-center text-slate-600"></span>
+                <button type="button" data-auth-login class="hidden px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-semibold">Login</button>
+            </div>
+            <div class="flex items-center gap-1.5 md:hidden shrink-0">
+                <span data-auth-user class="hidden items-center text-xs text-slate-700"></span>
+                <button type="button" data-auth-login class="hidden px-3 py-1.5 bg-indigo-900 text-white rounded-lg text-xs font-semibold">Login</button>
+                <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
             </div>
-            <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            </button>
         </div>
         <div id="mobileMenu" class="hidden md:hidden border-t border-slate-100 bg-white/95 px-4 py-3 space-y-1 text-sm font-medium text-slate-600">
             <a href="/voice_agent.html" class="block px-3 py-2 rounded-lg text-indigo-900 font-semibold hover:bg-slate-50">Voice Agent Studio</a>
-            <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-50">Dashboard</a>
-            <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-50">Settings</a>
-            <button class="w-full mt-2 px-4 py-2.5 bg-indigo-900 text-white rounded-lg hover:bg-indigo-800 transition text-sm font-semibold">Upgrade Plan</button>
+            <a href="/privacy.html" class="block px-3 py-2 rounded-lg hover:bg-slate-50">Privacy Notice</a>
         </div>
     </nav>
 
@@ -339,11 +344,143 @@
 
     </main>
 
+    <!-- Voice navigation -->
+    <button type="button" id="voiceNavBtn" onclick="toggleVoiceNav()" aria-label="Voice navigation" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-indigo-900 text-white text-sm font-semibold shadow-lg hover:bg-indigo-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+        <span id="voiceNavLabel">Voice nav</span>
+    </button>
+    <div id="voiceNavToast" class="hidden fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:max-w-sm rounded-xl bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 shadow-lg z-40"></div>
+
     <footer class="text-center py-8 px-4 border-t border-slate-200 bg-white">
-        <p class="text-sm text-slate-500">Orbitly &copy; 2026 · AI voice &amp; document tools for modern businesses</p>
+        <p class="text-sm text-slate-500">Orbitly &copy; 2026 · AI voice &amp; document tools for modern businesses · <a href="/privacy.html" class="text-teal-600 font-semibold hover:underline">Privacy Notice</a></p>
     </footer>
 
+    <script src="/auth.js"></script>
     <script>
+        // ------------------------------------------------------------------
+        // Voice navigation (Web Speech API)
+        // ------------------------------------------------------------------
+        let voiceRecognition = null;
+        let voiceListening = false;
+        let voiceToastTimer = null;
+
+        function showVoiceToast(message, ms = 3500) {
+            const toast = document.getElementById('voiceNavToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            if (voiceToastTimer) clearTimeout(voiceToastTimer);
+            voiceToastTimer = setTimeout(() => toast.classList.add('hidden'), ms);
+        }
+
+        function setVoiceNavState(listening) {
+            voiceListening = listening;
+            const btn = document.getElementById('voiceNavBtn');
+            const label = document.getElementById('voiceNavLabel');
+            if (!btn || !label) return;
+            if (listening) {
+                btn.classList.remove('bg-indigo-900', 'hover:bg-indigo-800');
+                btn.classList.add('bg-red-600', 'voice-listening');
+                label.textContent = 'Listening…';
+            } else {
+                btn.classList.remove('bg-red-600', 'voice-listening');
+                btn.classList.add('bg-indigo-900', 'hover:bg-indigo-800');
+                label.textContent = 'Voice nav';
+            }
+        }
+
+        function routeVoiceCommand(raw) {
+            const text = (raw || '').toLowerCase();
+            if (/(voice\s*agent\s*)?studio|\bagent\b/.test(text)) {
+                showVoiceToast(`Heard "${raw}" — opening Voice Agent Studio…`);
+                setTimeout(async () => {
+                    if (window.OrbitlyAuth && !OrbitlyAuth.isLoggedIn()) {
+                        const ok = await OrbitlyAuth.requireLogin();
+                        if (!ok) return;
+                    }
+                    window.location.href = '/voice_agent.html';
+                }, 650);
+                return true;
+            }
+            if (/\bpdf\b/.test(text)) {
+                openTool('pdf');
+                showVoiceToast(`Heard "${raw}" — opening PDF`);
+                return true;
+            }
+            if (/\b(ppt|pptx|presentation|slides?|docx?|documents?|docs)\b/.test(text)) {
+                openTool('docs');
+                showVoiceToast(`Heard "${raw}" — opening Office Documents`);
+                return true;
+            }
+            if (/(text\s*to\s*speech|\btts\b)/.test(text)) {
+                openTool('audio');
+                switchAudioTab('tts');
+                showVoiceToast(`Heard "${raw}" — opening Text to Speech`);
+                return true;
+            }
+            if (/\b(audio|speech|voice\s*over|voiceover|multi.?voice)\b/.test(text)) {
+                openTool('audio');
+                showVoiceToast(`Heard "${raw}" — opening Multi-Voice Audio`);
+                return true;
+            }
+            if (/\b(close|cancel|back)\b/.test(text)) {
+                closeTool();
+                showVoiceToast(`Heard "${raw}" — closed`);
+                return true;
+            }
+            return false;
+        }
+
+        function toggleVoiceNav() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showVoiceToast('Voice navigation is not supported in this browser. Try Chrome or Edge.', 4500);
+                return;
+            }
+            if (voiceListening && voiceRecognition) {
+                voiceRecognition.stop();
+                return;
+            }
+            voiceRecognition = new SpeechRecognition();
+            voiceRecognition.lang = 'en-IN';
+            voiceRecognition.interimResults = false;
+            voiceRecognition.maxAlternatives = 3;
+            voiceRecognition.onstart = () => {
+                setVoiceNavState(true);
+                showVoiceToast('Listening… say "voice studio", "audio", "text to speech", "pdf" or "documents"', 4000);
+            };
+            voiceRecognition.onresult = (event) => {
+                const results = event.results && event.results[0];
+                const alternatives = results ? Array.from(results).map((item) => item.transcript) : [];
+                let handled = false;
+                for (const phrase of alternatives) {
+                    if (routeVoiceCommand(phrase)) {
+                        handled = true;
+                        break;
+                    }
+                }
+                if (!handled && alternatives.length) {
+                    showVoiceToast(`Heard "${alternatives[0]}" — try "voice studio", "audio", "text to speech", "pdf", or "documents"`, 4500);
+                }
+            };
+            voiceRecognition.onerror = (event) => {
+                const messages = {
+                    'not-allowed': 'Microphone permission denied. Allow mic access to use voice navigation.',
+                    'no-speech': 'I did not hear anything. Tap Voice nav and try again.',
+                    'network': 'Voice recognition needs a network connection.',
+                    'service-not-allowed': 'Voice recognition is blocked by this browser.',
+                };
+                showVoiceToast(messages[event.error] || ('Voice error: ' + event.error), 4500);
+            };
+            voiceRecognition.onend = () => setVoiceNavState(false);
+            try {
+                voiceRecognition.start();
+            } catch (err) {
+                setVoiceNavState(false);
+                showVoiceToast('Could not start voice navigation. Please try again.');
+            }
+        }
+
         // ------------------------------------------------------------------
         // Tool tiles + workspace panel
         // ------------------------------------------------------------------
@@ -360,9 +497,13 @@
             docs: { title: 'Office Documents', subtitle: 'PPTX presentation and DOCX specifications' },
         };
 
-        function openTool(tool) {
+        async function openTool(tool) {
             const meta = TOOL_META[tool];
             if (!meta) return;
+            if (window.OrbitlyAuth && !OrbitlyAuth.isLoggedIn()) {
+                const ok = await OrbitlyAuth.requireLogin();
+                if (!ok) return;
+            }
             document.getElementById('workspaceTitle').textContent = meta.title;
             document.getElementById('workspaceSubtitle').textContent = meta.subtitle;
             document.querySelectorAll('.tool-panel').forEach((panel) => panel.classList.add('hidden'));
@@ -513,7 +654,7 @@
 
         async function loadTtsVoices() {
             try {
-                const res = await fetch('/tts/voices');
+                const res = await fetch('/tts/voices', { silentAuth: true });
                 if (!res.ok) return;
                 const data = await res.json();
                 ttsVoices = data.voices || [];
@@ -715,6 +856,7 @@
                 renderSpeakerPickers();
             }
         });
+        window.addEventListener('orbitly:auth', () => { loadTtsVoices(); });
         loadTtsVoices();
 
         // Text-to-speech: any text -> downloadable audio with inline preview

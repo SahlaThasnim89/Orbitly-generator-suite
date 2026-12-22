@@ -58,8 +58,10 @@
                     <p class="text-[11px] sm:text-xs text-slate-500 leading-tight truncate">FDE onboarding · Per-company voice agents</p>
                 </div>
             </a>
-            <div class="flex items-center gap-3 sm:gap-6 text-sm font-medium text-slate-600 shrink-0">
-                <a href="/" class="hover:text-teal-600 transition whitespace-nowrap text-xs sm:text-sm">← Generator Suite</a>
+            <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium text-slate-600 shrink-0">
+                <span data-auth-user class="hidden items-center text-slate-700 text-xs sm:text-sm"></span>
+                <button type="button" data-auth-login class="hidden px-3 py-1.5 bg-indigo-900 text-white rounded-lg text-xs font-semibold hover:bg-indigo-800 transition">Login</button>
+                <a href="/" class="hover:text-teal-600 transition whitespace-nowrap text-xs sm:text-sm">← <span class="hidden sm:inline">Generator Suite</span></a>
             </div>
         </div>
     </nav>
@@ -68,31 +70,32 @@
     <div id="statusBanner" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5"></div>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 lg:gap-6">
-
-            <!-- Sidebar -->
-            <aside class="lg:col-span-1">
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-                    <h2 class="font-bold text-slate-900 mb-1">Companies</h2>
-                    <p class="text-xs text-slate-500 mb-3">Each company gets its own trained voice agent.</p>
-                    <div id="companyList" class="space-y-1 mb-4"></div>
-                    <div class="border-t border-slate-100 pt-3 space-y-2">
-                        <input id="newCompanyName" placeholder="New company name" class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition">
-                        <input id="newCompanyIndustry" placeholder="Industry (optional)" class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition">
-                        <button onclick="createCompany()" id="createCompanyBtn" class="w-full bg-indigo-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-indigo-800 transition disabled:opacity-50">
-                            + Add Company
-                        </button>
-                    </div>
-                </div>
-            </aside>
+        <div class="grid grid-cols-1 gap-5 lg:gap-6">
 
             <!-- Main panel -->
-            <section class="lg:col-span-3">
+            <section class="min-w-0">
 
-                <div id="emptyState" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center">
-                    <div class="text-4xl mb-3">🏢</div>
-                    <h2 class="text-xl font-bold text-slate-900 mb-1">No company selected</h2>
-                    <p class="text-sm text-slate-500">Create a company on the left, then let the FDE agent interview you to train its voice agent.</p>
+                <div id="loginPromptState" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center">
+                    <div class="text-4xl mb-3">🔐</div>
+                    <h2 class="text-xl font-bold text-slate-900 mb-1">Log in to open your voice agent studio</h2>
+                    <p class="text-sm text-slate-500 mb-5">Your company workspace, onboarding agent and call logs are private to your account.</p>
+                    <button type="button" onclick="OrbitlyAuth.requireLogin()" class="bg-indigo-900 text-white font-semibold py-3 px-6 rounded-xl hover:bg-indigo-800 transition text-sm">Login</button>
+                </div>
+
+                <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-12">
+                    <div class="max-w-md mx-auto text-center">
+                        <div class="text-4xl mb-3">🏢</div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-1">Set up your company workspace</h2>
+                        <p class="text-sm text-slate-500 mb-6">Each account has one company workspace. Create yours, then let the FDE agent train your voice agent.</p>
+                    </div>
+                    <div class="max-w-md mx-auto space-y-3 text-left">
+                        <label class="block text-sm"><span class="font-medium text-slate-700">Company name</span>
+                            <input id="setupCompanyName" placeholder="e.g. Smile Dental" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                        <label class="block text-sm"><span class="font-medium text-slate-700">Industry (optional)</span>
+                            <input id="setupCompanyIndustry" placeholder="e.g. Dental clinic, Real estate" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                        <p id="setupCompanyStatus" class="hidden text-sm text-red-500 font-medium"></p>
+                        <button onclick="createCompany()" id="createCompanyBtn" class="w-full bg-indigo-900 text-white font-semibold py-3 rounded-xl text-sm hover:bg-indigo-800 transition disabled:opacity-50">Create company workspace</button>
+                    </div>
                 </div>
 
                 <div id="companyPanel" class="hidden">
@@ -115,6 +118,8 @@
                         <button data-tab="config" onclick="switchTab('config')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Config Editor</button>
                         <button data-tab="call" onclick="switchTab('call')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Test Call</button>
                         <button data-tab="logs" onclick="switchTab('logs')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Call Logs</button>
+                        <button data-tab="shadow" onclick="switchTab('shadow')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Shadow Learning</button>
+                        <button data-tab="hitl" onclick="switchTab('hitl')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">HITL Queue<span id="hitlBadge" class="hidden ml-1.5 text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5"></span></button>
                     </div>
 
                     <!-- FDE tab -->
@@ -124,14 +129,20 @@
                                 <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                                     <div>
                                         <h3 class="font-bold text-slate-900">FDE Agent</h3>
-                                        <p class="text-xs text-slate-500">Interviews you and saves each detail with tools</p>
+                                        <p class="text-xs text-slate-500">Interviews you, reads uploaded documents, and saves each detail with tools</p>
                                     </div>
                                     <button onclick="resetFdeChat()" class="text-xs text-slate-500 hover:text-red-600 font-semibold">Reset chat</button>
                                 </div>
                                 <div id="fdeMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-area max-h-[50vh] sm:max-h-[430px]"></div>
                                 <div class="p-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
                                     <textarea id="fdeInput" rows="2" class="flex-1 border-2 border-slate-300 rounded-xl p-3 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition" placeholder="Tell the FDE agent about your business, or paste your website/FAQ text..."></textarea>
-                                    <button onclick="sendFde()" id="fdeSendBtn" class="bg-indigo-900 text-white font-semibold px-5 py-3 rounded-xl hover:bg-indigo-800 transition text-sm disabled:opacity-50">Send</button>
+                                    <div class="flex sm:flex-col gap-2">
+                                        <button onclick="sendFde()" id="fdeSendBtn" class="flex-1 sm:flex-none bg-indigo-900 text-white font-semibold px-5 py-3 rounded-xl hover:bg-indigo-800 transition text-sm disabled:opacity-50">Send</button>
+                                        <label class="flex-1 sm:flex-none cursor-pointer bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-3 rounded-xl hover:border-teal-400 transition text-sm text-center whitespace-nowrap">
+                                            📎 Upload doc
+                                            <input type="file" id="fdeDocInput" accept=".pdf,.docx,.txt,.md,.csv" class="hidden">
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
@@ -189,6 +200,53 @@
                                     <textarea id="cfgAgentGreeting" rows="2" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></textarea></label>
                                 <label class="block text-sm md:col-span-2"><span class="font-medium text-slate-700">Fallback message (when audio/text is unclear)</span>
                                     <input id="cfgAgentFallback" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                                <h3 class="font-bold text-slate-900 mb-4">Agent behaviour</h3>
+                                <label class="block text-sm mb-4"><span class="font-medium text-slate-700">Response style</span>
+                                    <select id="cfgBehaviorStyle" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition bg-white">
+                                        <option value="brief">Brief — 1–2 short sentences</option>
+                                        <option value="detailed">Detailed — 2–4 sentences</option>
+                                    </select></label>
+                                <label class="inline-flex items-start gap-2 text-sm font-medium text-slate-700">
+                                    <input type="checkbox" id="cfgBehaviorEscalate" class="mt-0.5 accent-teal-600">
+                                    <span>Escalate to a human when a request stays ambiguous</span>
+                                </label>
+                                <p class="text-xs text-slate-400 mt-3">Ambiguous calls, angry callers and requests the agent can't answer create tickets in the HITL Queue.</p>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                                <h3 class="font-bold text-slate-900 mb-4">Calendar &amp; slots</h3>
+                                <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 mb-4">
+                                    <input type="checkbox" id="cfgCalendarEnabled" class="accent-teal-600"> Check calendar slots when booking
+                                </label>
+                                <div class="grid grid-cols-2 gap-3 mb-3">
+                                    <label class="block text-sm"><span class="font-medium text-slate-700">Open time</span>
+                                        <input id="cfgCalendarOpen" type="time" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                    <label class="block text-sm"><span class="font-medium text-slate-700">Close time</span>
+                                        <input id="cfgCalendarClose" type="time" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                </div>
+                                <label class="block text-sm mb-3"><span class="font-medium text-slate-700">Slot length</span>
+                                    <select id="cfgCalendarSlot" class="mt-1 w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition bg-white">
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                        <option value="60">60 minutes</option>
+                                    </select></label>
+                                <div class="text-sm">
+                                    <span class="font-medium text-slate-700">Working days</span>
+                                    <div class="mt-2 flex flex-wrap gap-3">
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDayMon" class="accent-teal-600"> Mon</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDayTue" class="accent-teal-600"> Tue</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDayWed" class="accent-teal-600"> Wed</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDayThu" class="accent-teal-600"> Thu</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDayFri" class="accent-teal-600"> Fri</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDaySat" class="accent-teal-600"> Sat</label>
+                                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cfgDaySun" class="accent-teal-600"> Sun</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -255,6 +313,9 @@
                                 </div>
                                 <button onclick="newCall()" class="text-xs text-slate-500 hover:text-indigo-700 font-semibold">New call</button>
                             </div>
+                            <div class="mx-4 mt-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] sm:text-xs px-4 py-2 leading-relaxed">
+                                <strong>Consent notice:</strong> This is an AI voice simulator. Conversations are transcribed and stored for <span data-retention-days>30</span> days; the agent identifies itself as an AI. You can delete call data anytime from the Call Logs tab. <a href="/privacy.html" target="_blank" rel="noopener" class="text-teal-600 font-semibold hover:underline">Privacy Notice</a>
+                            </div>
                             <div id="callMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-area max-h-[45vh] sm:max-h-[410px]"></div>
                             <div id="callNotice" class="hidden mx-4 mb-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-2"></div>
                             <div class="p-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
@@ -267,11 +328,78 @@
 
                     <!-- Call Logs tab -->
                     <div id="tab-logs" class="tab-panel hidden">
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                            <h3 class="font-bold text-slate-900 mb-1">Call Logs</h3>
-                            <p class="text-xs text-slate-500 mb-4">Every test call is stored with its transcript, outcome and actions.</p>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 mb-1">Call Logs</h3>
+                                    <p class="text-xs text-slate-500">Every test call is stored with its transcript, outcome and actions. Transcripts and actions are auto-deleted after <span data-retention-days>30</span> days.</p>
+                                </div>
+                                <button type="button" onclick="deleteAllCalls()" class="text-xs font-semibold text-red-500 hover:text-red-700 border border-red-200 rounded-lg px-3 py-2 hover:bg-red-50 transition">Delete all call data</button>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-bold text-slate-900 text-sm mb-2">Booked appointments</h4>
+                                <div id="appointmentsContainer" class="text-sm"></div>
+                            </div>
                             <div id="callsContainer" class="overflow-x-auto"></div>
                             <div id="callDetail"></div>
+                        </div>
+                    </div>
+
+                    <!-- Shadow Learning tab -->
+                    <div id="tab-shadow" class="tab-panel hidden space-y-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 mb-1">Shadow Learning</h3>
+                                    <p class="text-xs text-slate-500 max-w-2xl">Run a shadow period to collect real or human-handled calls. Upload call recordings, transcripts or documents — the FDE agent analyzes them and adapts the voice agent's FAQs, services, policies, calendar and behaviour.</p>
+                                </div>
+                                <span id="shadowStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold border">Inactive</span>
+                            </div>
+                            <div class="mt-4 flex flex-wrap items-end gap-3">
+                                <label class="text-sm"><span class="block font-medium text-slate-700 mb-1">Shadow period (days)</span>
+                                    <input id="shadowDays" type="number" min="1" max="90" value="7" class="w-28 border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition"></label>
+                                <button type="button" onclick="startShadow()" class="bg-indigo-900 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-indigo-800 transition text-sm">Start shadow period</button>
+                                <button type="button" onclick="stopShadow()" class="border border-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl hover:bg-slate-50 transition text-sm">Stop shadow mode</button>
+                                <span id="shadowStatusText" class="text-xs text-slate-500"></span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                                <h4 class="font-bold text-slate-900 mb-3">Add a call to shadow</h4>
+                                <p class="text-xs text-slate-500 mb-3">Paste a call transcript, or upload a document (.txt/.md/.pdf/.docx) or a call recording (.webm/.mp3/.wav/.m4a/.ogg — transcribed with Whisper).</p>
+                                <textarea id="shadowText" rows="4" placeholder="Caller: What are your timings?&#10;Human: We are open Monday to Saturday, 9 AM to 7 PM." class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm mb-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition"></textarea>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button type="button" onclick="addShadowText()" class="bg-indigo-900 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-indigo-800 transition text-sm">Add transcript</button>
+                                    <label class="cursor-pointer bg-white border border-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl hover:border-teal-400 transition text-sm">📎 Upload call file
+                                        <input type="file" id="shadowFileInput" accept=".txt,.md,.csv,.pdf,.docx,.webm,.mp3,.wav,.m4a,.ogg" class="hidden">
+                                    </label>
+                                </div>
+                                <div id="shadowAddStatus" class="mt-3 text-xs font-medium"></div>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-slate-900">Collected shadow calls <span id="shadowCount" class="text-xs font-semibold text-slate-400"></span></h4>
+                                    <button type="button" onclick="clearShadowCalls()" class="text-xs font-semibold text-red-500 hover:text-red-700">Clear all</button>
+                                </div>
+                                <div id="shadowList" class="space-y-2 text-sm max-h-[280px] overflow-y-auto scroll-area"></div>
+                                <button type="button" onclick="analyzeShadow()" id="shadowAnalyzeBtn" class="mt-4 w-full bg-teal-600 text-white font-semibold py-3 rounded-xl hover:bg-teal-700 transition text-sm disabled:opacity-50">Analyze calls &amp; adapt voice agent</button>
+                                <div id="shadowResult" class="mt-3 text-sm text-slate-700 space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HITL Queue tab -->
+                    <div id="tab-hitl" class="tab-panel hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 mb-1">HITL Queue</h3>
+                                    <p class="text-xs text-slate-500">Calls where the agent escalated — ambiguous requests, angry callers, or human interaction needed. Resolve each ticket with a note.</p>
+                                </div>
+                                <button type="button" onclick="loadHitl()" class="text-xs font-semibold text-teal-600 hover:text-teal-800">Refresh</button>
+                            </div>
+                            <div id="hitlList" class="space-y-3"></div>
                         </div>
                     </div>
 
@@ -281,9 +409,10 @@
     </main>
 
     <footer class="text-center py-8 px-4 border-t border-slate-200 bg-white mt-8">
-        <p class="text-sm text-slate-500">Orbitly Voice Agent Studio &copy; 2026 · FDE onboarding for enterprise voice agents</p>
+        <p class="text-sm text-slate-500">Orbitly Voice Agent Studio &copy; 2026 · FDE onboarding for enterprise voice agents · <a href="/privacy.html" class="text-teal-600 font-semibold hover:underline">Privacy Notice</a></p>
     </footer>
 
+    <script src="/auth.js"></script>
     <script>
         // ------------------------------------------------------------------
         // State
@@ -324,8 +453,8 @@
             return span;
         }
 
-        async function loadStatus() {
-            const res = await fetch('/api/status');
+        async function loadStatus(silent = false) {
+            const res = await fetch('/api/status', silent ? { silentAuth: true } : undefined);
             if (!res.ok) return;
             const data = await res.json();
             state.status = data;
@@ -343,9 +472,9 @@
             }
         }
 
-        async function loadVoices() {
+        async function loadVoices(silent = false) {
             try {
-                const res = await fetch('/tts/voices');
+                const res = await fetch('/tts/voices', silent ? { silentAuth: true } : undefined);
                 if (!res.ok) return;
                 const data = await res.json();
                 state.voices = data.voices || [];
@@ -357,35 +486,23 @@
         // ------------------------------------------------------------------
         // Companies
         // ------------------------------------------------------------------
-        async function refreshCompaniesList() {
-            const res = await fetch('/api/companies');
-            if (!res.ok) return;
+        async function refreshCompaniesList(silent = false) {
+            const res = await fetch('/api/companies', silent ? { silentAuth: true } : undefined);
+            if (!res.ok) return false;
             state.companies = await res.json();
-            renderCompanyList();
+            return true;
         }
 
-        function renderCompanyList() {
-            const box = document.getElementById('companyList');
-            box.innerHTML = '';
-            if (!state.companies.length) {
-                box.appendChild(el('p', 'text-xs text-slate-400 px-1 py-2', 'No companies yet. Add one below.'));
-                return;
-            }
-            state.companies.forEach((company) => {
-                const active = state.current && state.current.id === company.id;
-                const btn = el(
-                    'button',
-                    'w-full text-left px-3 py-2 rounded-lg text-sm transition ' +
-                        (active ? 'bg-indigo-900 text-white' : 'hover:bg-slate-100 text-slate-700')
-                );
-                btn.appendChild(el('div', 'font-semibold truncate', company.name));
-                btn.appendChild(
-                    el('div', 'text-xs truncate ' + (active ? 'text-indigo-200' : 'text-slate-400'),
-                        (company.industry || 'General') + ' · ' + (company.status === 'ready' ? 'Ready' : 'Draft'))
-                );
-                btn.onclick = () => selectCompany(company.id);
-                box.appendChild(btn);
-            });
+        function showLoginState() {
+            document.getElementById('companyPanel').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('loginPromptState').classList.remove('hidden');
+        }
+
+        function showSetupState() {
+            document.getElementById('companyPanel').classList.add('hidden');
+            document.getElementById('loginPromptState').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
         }
 
         async function selectCompany(id) {
@@ -393,18 +510,21 @@
             if (!res.ok) return;
             state.current = await res.json();
             document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('loginPromptState').classList.add('hidden');
             document.getElementById('companyPanel').classList.remove('hidden');
             document.getElementById('callMessages').innerHTML = '';
             showCallNotice(null);
-            renderCompanyList();
             renderCompanyHeader();
+            updateHitlBadge();
             switchTab(state.tab || 'fde');
         }
 
         async function createCompany() {
-            const nameInput = document.getElementById('newCompanyName');
-            const industryInput = document.getElementById('newCompanyIndustry');
+            const nameInput = document.getElementById('setupCompanyName');
+            const industryInput = document.getElementById('setupCompanyIndustry');
+            const statusEl = document.getElementById('setupCompanyStatus');
             const name = nameInput.value.trim();
+            statusEl.classList.add('hidden');
             if (!name) {
                 nameInput.focus();
                 return;
@@ -424,7 +544,8 @@
                 await refreshCompaniesList();
                 await selectCompany(data.id);
             } catch (err) {
-                alert(err.message);
+                statusEl.textContent = err.message;
+                statusEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
             }
@@ -432,13 +553,12 @@
 
         async function deleteCompany() {
             if (!state.current) return;
-            if (!confirm(`Delete "${state.current.name}" and all its data?`)) return;
+            if (!confirm(`Delete "${state.current.name}" and all its data? This cannot be undone.`)) return;
             const res = await fetch(`/api/companies/${state.current.id}`, { method: 'DELETE' });
             if (!res.ok) return;
             state.current = null;
-            document.getElementById('companyPanel').classList.add('hidden');
-            document.getElementById('emptyState').classList.remove('hidden');
             await refreshCompaniesList();
+            showSetupState();
         }
 
         function renderCompanyHeader() {
@@ -481,7 +601,12 @@
                 renderConfigSummary();
             }
             if (tab === 'config') fillConfigForm(state.current.config);
-            if (tab === 'logs') loadCalls();
+            if (tab === 'logs') {
+                loadCalls();
+                loadAppointments();
+            }
+            if (tab === 'shadow') loadShadow();
+            if (tab === 'hitl') loadHitl();
             if (tab === 'call') {
                 const box = document.getElementById('callMessages');
                 if (!box.children.length) {
@@ -530,11 +655,41 @@
                 appendFdeBubble(
                     'assistant',
                     "Hi! I'm your FDE agent. I'll help you configure the voice agent for " + company.name +
-                        ". Tell me about your business, or paste your website/FAQ text and I'll extract the details."
+                        ". Tell me about your business, paste your website/FAQ text, or upload a document (.pdf, .docx, .txt, .md) and I'll extract and save the details."
                 );
                 return;
             }
             messages.forEach((message) => appendFdeBubble(message.role, message.content));
+        }
+
+        async function uploadFdeDocument(file) {
+            if (!state.current || !file) return;
+            appendFdeBubble('user', `Uploaded document: ${file.name}`);
+            const thinking = appendFdeBubble('assistant', 'Reading document and updating configuration…');
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch(`/api/companies/${state.current.id}/fde/upload`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Upload failed');
+                thinking.remove();
+                appendFdeBubble('assistant', data.reply, data.tools_used);
+                if (data.config) {
+                    state.current.config = data.config;
+                    renderConfigSummary();
+                    renderCompanyHeader();
+                    await refreshCompaniesList();
+                }
+            } catch (err) {
+                thinking.remove();
+                appendFdeBubble('assistant', '⚠️ ' + err.message);
+            } finally {
+                const input = document.getElementById('fdeDocInput');
+                if (input) input.value = '';
+            }
         }
 
         async function sendFde() {
@@ -627,6 +782,11 @@
 
             box.appendChild(row('Booking', booking.enabled ? 'Enabled' : 'Disabled'));
             box.appendChild(row('Escalation', escalation.enabled ? ('Enabled' + (escalation.contact ? ' · ' + escalation.contact : '')) : 'Disabled'));
+            const behavior = config.behavior || {};
+            box.appendChild(row('Behaviour', (behavior.response_style === 'detailed' ? 'Detailed replies' : 'Brief replies') + ' · ' + (behavior.escalate_on_ambiguity === false ? 'no auto-escalation' : 'escalate on ambiguity')));
+            const cal = config.calendar || {};
+            box.appendChild(row('Schedule', cal.enabled === false ? 'Slot checking off' : `${(cal.days || []).join(', ') || 'no days'} · ${cal.open_time || '09:00'}–${cal.close_time || '18:00'} · ${cal.slot_minutes || 30} min slots`));
+            box.appendChild(row('Shadow', config.shadow && config.shadow.active ? 'Active until ' + (config.shadow.ends_at || '').replace('T', ' ').slice(0, 16) : 'Inactive'));
             box.appendChild(row('Policies', (config.policies || []).length ? (config.policies || []).length + ' saved' : '— none yet —'));
 
             const actions = el('div', 'pt-3 border-t border-slate-100 flex gap-2');
@@ -726,6 +886,28 @@
             document.getElementById('cfgEscalationTriggers').value = (escalation.triggers || []).join('\n');
             set('cfgEscalationMessage', escalation.message);
 
+            const behavior = cfg.behavior || {};
+            const calendarCfg = cfg.calendar || {};
+            document.getElementById('cfgBehaviorStyle').value = behavior.response_style === 'detailed' ? 'detailed' : 'brief';
+            document.getElementById('cfgBehaviorEscalate').checked = behavior.escalate_on_ambiguity !== false;
+            document.getElementById('cfgCalendarEnabled').checked = calendarCfg.enabled !== false;
+            document.getElementById('cfgCalendarOpen').value = calendarCfg.open_time || '09:00';
+            document.getElementById('cfgCalendarClose').value = calendarCfg.close_time || '18:00';
+            const slotSelect = document.getElementById('cfgCalendarSlot');
+            const slotVal = String(calendarCfg.slot_minutes || 30);
+            if (!Array.from(slotSelect.options).some((opt) => opt.value === slotVal)) {
+                const opt = document.createElement('option');
+                opt.value = slotVal;
+                opt.textContent = slotVal + ' minutes';
+                slotSelect.appendChild(opt);
+            }
+            slotSelect.value = slotVal;
+            const days = calendarCfg.days || [];
+            ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach((day) => {
+                const cb = document.getElementById('cfgDay' + day[0].toUpperCase() + day.slice(1));
+                if (cb) cb.checked = days.includes(day);
+            });
+
             document.getElementById('cfgPolicies').value = (cfg.policies || []).join('\n');
             document.getElementById('cfgReady').checked = cfg.status === 'ready';
             document.getElementById('configStatus').textContent = '';
@@ -777,6 +959,22 @@
                     triggers: lines('cfgEscalationTriggers'),
                     message: val('cfgEscalationMessage'),
                 },
+                behavior: {
+                    response_style: document.getElementById('cfgBehaviorStyle').value,
+                    escalate_on_ambiguity: document.getElementById('cfgBehaviorEscalate').checked,
+                },
+                calendar: {
+                    enabled: document.getElementById('cfgCalendarEnabled').checked,
+                    timezone: (state.current.config.calendar && state.current.config.calendar.timezone) || 'Asia/Kolkata',
+                    slot_minutes: parseInt(document.getElementById('cfgCalendarSlot').value, 10) || 30,
+                    days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].filter((day) => {
+                        const cb = document.getElementById('cfgDay' + day[0].toUpperCase() + day.slice(1));
+                        return cb && cb.checked;
+                    }),
+                    open_time: document.getElementById('cfgCalendarOpen').value || '09:00',
+                    close_time: document.getElementById('cfgCalendarClose').value || '18:00',
+                },
+                shadow: (state.current.config && state.current.config.shadow) || { active: false, started_at: '', ends_at: '' },
                 policies: lines('cfgPolicies'),
                 status: document.getElementById('cfgReady').checked ? 'ready' : 'draft',
             };
@@ -893,8 +1091,11 @@
                 audioMime: data.audio_mime,
                 note: data.tts_error ? ('Audio unavailable: ' + data.tts_error) : null,
             });
-            if (data.outcome) {
-                showCallNotice(data.escalated ? 'Call escalated to a human — handoff requested.' : null);
+            if (data.escalated) {
+                showCallNotice('Call escalated — added to the HITL Queue for a human to review.');
+                updateHitlBadge();
+            } else if (data.outcome) {
+                showCallNotice(null);
             }
         }
 
@@ -1087,13 +1288,310 @@
         }
 
         // ------------------------------------------------------------------
+        // Appointments
+        // ------------------------------------------------------------------
+        async function loadAppointments() {
+            if (!state.current) return;
+            const box = document.getElementById('appointmentsContainer');
+            box.innerHTML = '';
+            let appointments = [];
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/appointments`);
+                if (res.ok) appointments = await res.json();
+            } catch (err) { /* ignore */ }
+            if (!appointments.length) {
+                box.appendChild(el('p', 'text-xs text-slate-400', 'No appointments booked yet.'));
+                return;
+            }
+            const list = el('div', 'space-y-1');
+            appointments.slice(0, 10).forEach((appt) => {
+                const row = el('div', 'flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2');
+                row.appendChild(el('span', 'font-semibold text-slate-800', appt.date + ' · ' + appt.time));
+                row.appendChild(el('span', 'text-slate-600', appt.name + (appt.service ? ' — ' + appt.service : '')));
+                row.appendChild(el('span', 'ml-auto text-teal-600 font-semibold', appt.status));
+                list.appendChild(row);
+            });
+            box.appendChild(list);
+        }
+
+        // ------------------------------------------------------------------
+        // Shadow learning
+        // ------------------------------------------------------------------
+        function setShadowAddStatus(text, ok) {
+            const status = document.getElementById('shadowAddStatus');
+            status.textContent = text || '';
+            status.className = 'mt-3 text-xs font-medium ' + (text ? (ok ? 'text-teal-600' : 'text-red-500') : '');
+        }
+
+        function renderShadow(data) {
+            const shadow = (data && data.shadow) || {};
+            const calls = (data && data.calls) || [];
+            const badge = document.getElementById('shadowStatusBadge');
+            const statusText = document.getElementById('shadowStatusText');
+            if (shadow.active) {
+                badge.textContent = 'Active';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold border bg-teal-50 text-teal-700 border-teal-200';
+                statusText.textContent = `Collecting calls until ${(shadow.ends_at || '').replace('T', ' ').slice(0, 16)}`;
+            } else {
+                badge.textContent = 'Inactive';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-500 border-slate-200';
+                statusText.textContent = shadow.ends_at ? 'Last period ended ' + (shadow.ends_at || '').replace('T', ' ').slice(0, 16) : '';
+            }
+            document.getElementById('shadowCount').textContent = calls.length ? `(${calls.length})` : '';
+            const list = document.getElementById('shadowList');
+            list.innerHTML = '';
+            if (!calls.length) {
+                list.appendChild(el('p', 'text-xs text-slate-400', 'No shadow calls collected yet.'));
+                return;
+            }
+            calls.slice(-15).reverse().forEach((call) => {
+                const item = el('div', 'border border-slate-200 rounded-lg p-2 bg-slate-50');
+                const meta = el('div', 'flex items-center justify-between text-[10px] uppercase tracking-wide text-slate-400 mb-1');
+                meta.appendChild(el('span', '', call.source || 'text'));
+                meta.appendChild(el('span', '', (call.created_at || '').replace('T', ' ').slice(0, 16)));
+                item.appendChild(meta);
+                item.appendChild(el('div', 'text-xs text-slate-700 whitespace-pre-wrap', (call.transcript || '').slice(0, 240) + ((call.transcript || '').length > 240 ? '…' : '')));
+                list.appendChild(item);
+            });
+        }
+
+        async function loadShadow() {
+            if (!state.current) return;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/shadow`);
+                if (!res.ok) return;
+                renderShadow(await res.json());
+            } catch (err) { /* ignore */ }
+        }
+
+        async function startShadow() {
+            if (!state.current) return;
+            const days = parseInt(document.getElementById('shadowDays').value, 10) || 7;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/start`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ days }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not start shadow mode');
+                if (state.current.config) state.current.config.shadow = data.shadow;
+                await loadShadow();
+            } catch (err) { setShadowAddStatus(err.message, false); }
+        }
+
+        async function stopShadow() {
+            if (!state.current) return;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/stop`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not stop shadow mode');
+                if (state.current.config) state.current.config.shadow = data.shadow;
+                await loadShadow();
+            } catch (err) { setShadowAddStatus(err.message, false); }
+        }
+
+        async function addShadowText() {
+            if (!state.current) return;
+            const textarea = document.getElementById('shadowText');
+            const text = textarea.value.trim();
+            if (!text) { setShadowAddStatus('Paste a call transcript first.', false); return; }
+            setShadowAddStatus('Saving transcript…', true);
+            try {
+                const formData = new FormData();
+                formData.append('text', text);
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/calls`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not add shadow call');
+                textarea.value = '';
+                setShadowAddStatus('Call added to shadow collection.', true);
+                await loadShadow();
+            } catch (err) { setShadowAddStatus(err.message, false); }
+        }
+
+        async function uploadShadowFile(file) {
+            if (!state.current || !file) return;
+            setShadowAddStatus('Uploading and processing ' + file.name + '…', true);
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/calls`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not add shadow call');
+                setShadowAddStatus('Call added from ' + file.name + '.', true);
+                await loadShadow();
+            } catch (err) { setShadowAddStatus(err.message, false); }
+            finally { document.getElementById('shadowFileInput').value = ''; }
+        }
+
+        async function clearShadowCalls() {
+            if (!state.current) return;
+            if (!confirm('Clear all collected shadow calls?')) return;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/calls`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Could not clear shadow calls');
+                document.getElementById('shadowResult').innerHTML = '';
+                await loadShadow();
+            } catch (err) { setShadowAddStatus(err.message, false); }
+        }
+
+        async function analyzeShadow() {
+            if (!state.current) return;
+            const btn = document.getElementById('shadowAnalyzeBtn');
+            const resultBox = document.getElementById('shadowResult');
+            btn.disabled = true;
+            resultBox.innerHTML = '';
+            const thinking = el('p', 'text-xs text-slate-400', 'Analyzing calls and adapting the voice agent…');
+            resultBox.appendChild(thinking);
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/shadow/analyze`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Analysis failed');
+                thinking.remove();
+                resultBox.appendChild(el('p', 'text-sm text-slate-700 whitespace-pre-wrap', data.reply || 'Configuration updated.'));
+                if (data.tools_used && data.tools_used.length) {
+                    const chips = el('div', 'flex flex-wrap gap-1');
+                    data.tools_used.forEach((name) => chips.appendChild(el('span', 'text-[10px] bg-teal-50 text-teal-700 border border-teal-200 rounded-full px-2 py-0.5 font-semibold', '🔧 ' + name)));
+                    resultBox.appendChild(chips);
+                }
+                if (data.config) {
+                    state.current.config = data.config;
+                    renderCompanyHeader();
+                    await refreshCompaniesList();
+                }
+            } catch (err) {
+                thinking.remove();
+                resultBox.appendChild(el('p', 'text-sm text-red-500 font-medium', err.message));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // HITL queue
+        // ------------------------------------------------------------------
+        async function updateHitlBadge() {
+            if (!state.current) return;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/hitl?status=open`, { silentAuth: true });
+                if (!res.ok) return;
+                const open = await res.json();
+                const badge = document.getElementById('hitlBadge');
+                if (open.length) {
+                    badge.textContent = String(open.length);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            } catch (err) { /* ignore */ }
+        }
+
+        async function loadHitl() {
+            if (!state.current) return;
+            const box = document.getElementById('hitlList');
+            box.innerHTML = '';
+            let requests = [];
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/hitl`);
+                if (res.ok) requests = await res.json();
+            } catch (err) { /* ignore */ }
+            updateHitlBadge();
+            if (!requests.length) {
+                box.appendChild(el('p', 'text-sm text-slate-400 text-center py-8', 'No escalations yet. When the agent needs a human, tickets will appear here.'));
+                return;
+            }
+            requests.forEach((ticket) => {
+                const card = el('div', 'border rounded-xl p-4 ' + (ticket.status === 'open' ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'));
+                const top = el('div', 'flex flex-wrap items-center justify-between gap-2 mb-2');
+                top.appendChild(el('span', 'text-sm font-bold text-slate-900', ticket.reason || 'Human assistance needed'));
+                top.appendChild(el('span', 'text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ' + (ticket.status === 'open' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-teal-50 text-teal-700 border border-teal-200'), ticket.status));
+                card.appendChild(top);
+                if (ticket.summary) card.appendChild(el('p', 'text-sm text-slate-700 mb-1', ticket.summary));
+                card.appendChild(el('p', 'text-xs text-slate-400', `Call ${ticket.call_id || '—'} · ${(ticket.created_at || '').replace('T', ' ').slice(0, 16)}`));
+                if (ticket.status === 'resolved') {
+                    if (ticket.resolution_note) card.appendChild(el('p', 'text-xs text-teal-700 mt-2', 'Resolution: ' + ticket.resolution_note));
+                } else {
+                    const row = el('div', 'mt-3 flex flex-col sm:flex-row gap-2');
+                    const noteInput = el('input', 'flex-1 border-2 border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-teal-500 outline-none transition bg-white');
+                    noteInput.placeholder = 'Resolution note (optional)';
+                    const resolveBtn = el('button', 'bg-indigo-900 text-white font-semibold px-4 py-2 rounded-lg hover:bg-indigo-800 transition text-sm', 'Mark resolved');
+                    resolveBtn.type = 'button';
+                    resolveBtn.onclick = () => resolveHitl(ticket.id, noteInput.value.trim());
+                    row.appendChild(noteInput);
+                    row.appendChild(resolveBtn);
+                    card.appendChild(row);
+                }
+                box.appendChild(card);
+            });
+        }
+
+        async function resolveHitl(requestId, note) {
+            try {
+                const res = await fetch(`/api/hitl/${requestId}/resolve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note: note || '' }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not resolve ticket');
+                await loadHitl();
+            } catch (err) {
+                alert(err.message || 'Could not resolve ticket');
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Privacy controls
+        // ------------------------------------------------------------------
+        async function loadPrivacyInfo() {
+            try {
+                const res = await fetch('/api/privacy');
+                if (!res.ok) return;
+                const data = await res.json();
+                document.querySelectorAll('[data-retention-days]').forEach((node) => {
+                    node.textContent = String(data.retention_days);
+                });
+            } catch (err) { /* keep defaults */ }
+        }
+
+        async function deleteAllCalls() {
+            if (!state.current) return;
+            if (!confirm(`Delete all call transcripts and action records for "${state.current.name}"? This cannot be undone.`)) return;
+            try {
+                const res = await fetch(`/api/companies/${state.current.id}/calls`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Could not delete call data');
+                document.getElementById('callDetail').innerHTML = '';
+                loadCalls();
+            } catch (err) {
+                alert(err.message || 'Could not delete call data');
+            }
+        }
+
+        // ------------------------------------------------------------------
         // Init
         // ------------------------------------------------------------------
+        document.getElementById('fdeDocInput').addEventListener('change', (e) => {
+            if (e.target.files.length) uploadFdeDocument(e.target.files[0]);
+        });
+        document.getElementById('shadowFileInput').addEventListener('change', (e) => {
+            if (e.target.files.length) uploadShadowFile(e.target.files[0]);
+        });
+
         async function init() {
+            loadPrivacyInfo();
+            await Promise.all([loadStatus(true), loadVoices(true)]);
+            const loggedIn = await refreshCompaniesList(true);
+            if (!loggedIn) {
+                showLoginState();
+                return;
+            }
+            if (state.companies.length) await selectCompany(state.companies[0].id);
+            else showSetupState();
+        }
+        window.addEventListener('orbitly:auth', async () => {
             await Promise.all([loadStatus(), loadVoices()]);
             await refreshCompaniesList();
-            if (state.companies.length) await selectCompany(state.companies[0].id);
-        }
+            if (!state.current && state.companies.length) await selectCompany(state.companies[0].id);
+            else if (!state.current) showSetupState();
+        });
         init();
     </script>
 </body>

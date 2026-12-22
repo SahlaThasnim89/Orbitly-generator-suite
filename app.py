@@ -43,6 +43,27 @@ app.add_middleware(
     ],
 )
 
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy", "microphone=(self), camera=(), geolocation=()"
+    )
+    return response
+
+
+@app.get("/healthz")
+def healthz():
+    try:
+        agent_store.count_users()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
+    return {"status": "ok"}
+
+
 # Define the main project directory
 HERE = os.path.dirname(os.path.abspath(__file__))
 

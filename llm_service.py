@@ -21,7 +21,7 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 PROVIDER_DEFAULTS = {
     "groq": {
         "base_url": GROQ_BASE_URL,
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "key_env": "GROQ_API_KEY",
     },
     "gemini": {

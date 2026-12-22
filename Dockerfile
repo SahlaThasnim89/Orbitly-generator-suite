@@ -14,6 +14,10 @@ RUN uv sync --frozen --no-dev
 
 ENV PATH="/app/.venv/bin:$PATH"
 
+# Persistent data directory (mount a volume here in production)
+ENV DATA_DIR=/app/data
+VOLUME ["/app/data"]
+
 # Copy all your files
 COPY . .
 

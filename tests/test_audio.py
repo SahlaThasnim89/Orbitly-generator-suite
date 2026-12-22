@@ -22,10 +22,24 @@ import tts_service  # noqa: E402
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setenv("AUTH_SECRET", "")
     agent_store.init_db()
     import app as app_module
 
-    return TestClient(app_module.app)
+    test_client = TestClient(app_module.app)
+    res = test_client.post(
+        "/api/auth/register",
+        json={
+            "name": "Audio Tester",
+            "email": "audio@example.com",
+            "password": "password123",
+            "accept_privacy": True,
+        },
+    )
+    assert res.status_code == 201, res.text
+    test_client.headers.update({"Authorization": "Bearer " + res.json()["access_token"]})
+    return test_client
 
 
 def _silent_wav(duration_ms=60, sample_rate=24000):
