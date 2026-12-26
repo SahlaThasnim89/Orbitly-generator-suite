@@ -1,4 +1,8 @@
 # Orbitly Agent Suite
+![Status](https://shields.io)
+
+> **Note:** This project is currently in active development. Core FastAPI voice/text agent studio, Whisper STT, Edge/Piper TTS, tool calling, and document generators are implemented; additional integrations and UI polish are ongoing.
+
 
 FastAPI app for configuring and testing AI agents, plus a suite of content generators.
 
